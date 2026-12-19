@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>Behavior Tree × LLM / Jev | Motion Reel</title>
+<style>
+  html, body { margin: 0; background: #07090d; }
+  #stage { width: 1920px; height: 1080px; position: relative; }
+  #stage canvas { display: block; width: 1920px; height: 1080px; }
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="c" width="1920" height="1080"></canvas></div>
+<script src="timeline.js"></script>
+<script>
+const TITLE = "行为树最小内核 → LLM / Jev 决策模型";
+const SUBTITLE = "BV18BFKzDETh · Behavior Tree × AI Town";
+const W = 1920, H = 1080;
+const TL = window.TIMELINE || { total: 1, segments: [] };
+const cv = document.getElementById("c");
+const ctx = cv.getContext("2d", { alpha: false });
+const FONT = '"Microsoft YaHei", "PingFang SC", sans-serif';
+const FONT_EN = "Georgia, serif";
+
+const C = {
+  ink: "#F3EFE6", sub: "#B8B4AC", dim: "#7A7770",
+  amber: "#E8A33D", teal: "#4ECDC4", coral: "#E86A5A",
+  violet: "#9B8CFF", green: "#6FCF7A", panel: "#10151d", line: "#2a3340",
+  gold: "#F2C46B"
+};
+
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const easeOut = (p) => 1 - Math.pow(1 - clamp(p), 3);
+const easeInOut = (p) => { p = clamp(p); return p < 0.5 ? 2*p*p : 1 - Math.pow(-2*p+2, 2)/2; };
+const pad2 = (n) => String(n).padStart(2, "0");
+
+function rr(x, y, w, h, r) {
+  const rad = Math.min(r, w/2, h/2);
+  ctx.beginPath();
+  ctx.moveTo(x+rad, y);
+  ctx.arcTo(x+w, y, x+w, y+h, rad);
+  ctx.arcTo(x+w, y+h, x, y+h, rad);
+  ctx.arcTo(x, y+h, x, y, rad);
+  ctx.arcTo(x, y, x+w, y, rad);
+  ctx.closePath();
+}
+
+function panel(x, y, w, h, r = 18, stroke = "rgba(255,255,255,0.09)", fill = "rgba(16,21,29,0.88)") {
+  ctx.save();
+  rr(x, y, w, h, r);
+  ctx.fillStyle = fill; ctx.fill();
+  ctx.strokeStyle = stroke; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.restore();
+}
+
+function wrapLines(text, maxWidth, font) {
+  ctx.font = font;
+  const lines = [];
+  let line = "";
+  for (const token of text.match(/[A-Za-z0-9%+\-_.:/()]+|\s|[^\s]/g) || []) {
+    const next = line + token;
+    if (ctx.measureText(next).width > maxWidth && line) {
+      lines.push(line);
+      line = token.trim() === "" ? "" : token;
+    } else { line = next; }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+function arrow(x1, y1, x2, y2, color, lw = 2, head = 9) {
+  ctx.save();
+  ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lw;
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  const a = Math.atan2(y2 - y1, x2 - x1);
+  ctx.beginPath();
+  ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - head*Math.cos(a - Math.PI/7), y2 - head*Math.sin(a - Math.PI/7));
+  ctx.lineTo(x2 - head*Math.cos(a + Math.PI/7), y2 - head*Math.sin(a + Math.PI/7));
+  ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+
+function nodeBox(x, y, w, h, label, sub, state, tPhase = 0) {
+  const colors = {
+    idle: ["rgba(26,33,44,0.95)", "rgba(255,255,255,0.14)", C.ink],
+    run: ["rgba(232,163,61,0.18)", C.amber, C.gold],
+    ok: ["rgba(111,207,122,0.16)", C.green, "#B7F0BD"],
+    fail: ["rgba(232,106,90,0.16)", C.coral, "#F4B0A6"],
+    sel: ["rgba(78,205,196,0.14)", C.teal, "#A9EFE9"]
+  };
+  let [fill, stroke, txt] = colors[state || "idle"] || colors.idle;
+  if ((state === "run") && tPhase) {
+    ctx.save();
+    rr(x-6, y-6, w+12, h+12, 18);
+    ctx.strokeStyle = "rgba(232,163,61," + (0.20 + 0.22*Math.sin(tPhase*5)) + ")";
+    ctx.lineWidth = 4; ctx.stroke();
+    ctx.restore();
+  }
+  panel(x, y, w, h, 14, stroke, fill);
+  ctx.save();
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillStyle = txt;
+  ctx.font = "700 25px " + FONT;
+  ctx.fillText(label, x + w/2, y + (sub ? h/2 - 11 : h/2), w - 14);
+  if (sub) {
+    ctx.fillStyle = "rgba(255,255,255,0.56)";
+    ctx.font = "500 17px " + FONT;
+    ctx.fillText(sub, x + w/2, y + h/2 + 16, w - 14);
+  }
+  ctx.restore();
+}
+
+function background(t) {
+  const g = ctx.createLinearGradient(0, 0, W, H);
+  g.addColorStop(0, "#0e1420"); g.addColorStop(0.5, "#0a0e15"); g.addColorStop(1, "#07090d");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  // drifting glow
+  const gx = W*0.3 + 170*Math.sin(t*0.07), gy = H*0.3 + 110*Math.cos(t*0.05);
+  const rg = ctx.createRadialGradient(gx, gy, 20, gx, gy, 780);
+  rg.addColorStop(0, "rgba(78,205,196,0.10)"); rg.addColorStop(1, "rgba(78,205,196,0)");
+  ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+  const rg2 = ctx.createRadialGradient(W*0.78, H*0.68, 20, W*0.78, H*0.68, 640);
+  rg2.addColorStop(0, "rgba(232,163,61,0.08)"); rg2.addColorStop(1, "rgba(232,163,61,0)");
+  ctx.fillStyle = rg2; ctx.fillRect(0, 0, W, H);
+  // grid
+  ctx.strokeStyle = "rgba(255,255,255,0.028)"; ctx.lineWidth = 1;
+  for (let x = 80; x < W; x += 80) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+  for (let y = 60; y < H; y += 80) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+  // particles
+  for (let i = 0; i < 34; i++) {
+    const px = ((i*173.7 + t*(8 + (i%5)*3)) % (W + 80)) - 40;
+    const py = (i*97.3 + Math.sin(t*0.4 + i)*40 + H) % H;
+    const r = 1.4 + (i % 4)*0.7;
+    const a = 0.10 + 0.18 * (0.5 + 0.5*Math.sin(t*0.8 + i*1.7));
+    ctx.fillStyle = (i % 3 === 0) ? "rgba(232,163,61,"+a+")" : "rgba(160,210,255,"+a*0.8+")";
+    ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI*2); ctx.fill();
+  }
+  // scanline
+  const sy = (t * 130) % (H + 220) - 110;
+  const sg = ctx.createLinearGradient(0, sy - 80, 0, sy + 80);
+  sg.addColorStop(0, "rgba(78,205,196,0)"); sg.addColorStop(0.5, "rgba(78,205,196,0.055)"); sg.addColorStop(1, "rgba(78,205,196,0)");
+  ctx.fillStyle = sg; ctx.fillRect(0, sy - 80, W, 160);
+  // vignette
+  const vg = ctx.createRadialGradient(W/2, H/2, H*0.5, W/2, H/2, H*1.02);
+  vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,0.55)");
+  ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+}
+
+// ------------------------- visuals -------------------------
+function treeMini(x, y, t, activeIndex) {
+  // root → sequence → selector → children
+  const bx = x + 250;
+  const nodes = [
+    ["RepeatForever", 540, 120, 230, 62],
+    ["Sequence", 555, 226, 200, 58],
+    ["Selector", 565, 330, 180, 56]
+  ];
+  const active = activeIndex % 7;
+  const states = (i) => active === i ? "run" : (active > i ? "ok" : "idle");
+  nodes.forEach((n, i) => nodeBox(n[1], n[2], n[3], n[4], n[0], "", states(i), t));
+  // connectors
+  const lineCol = "rgba(255,255,255,0.22)";
+  ctx.strokeStyle = lineCol; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(bx+245, 182); ctx.lineTo(bx+245, 226); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(bx+245, 284); ctx.lineTo(bx+245, 330); ctx.stroke();
+  // child leaves
+  const leaves = [["Inverter(IsLowHealth)", 240, 474, 250, 56], ["FindPlayer", 520, 474, 180, 56], ["AttackPlayer", 730, 474, 210, 56]];
+  ctx.beginPath(); ctx.moveTo(bx+245, 386); ctx.lineTo(bx+245, 430); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(365, 430); ctx.lineTo(835, 430); ctx.stroke();
+  leaves.forEach((n, i) => {
+    ctx.beginPath(); ctx.moveTo(n[1]+n[3]/2, 430); ctx.lineTo(n[1]+n[3]/2, 474); ctx.stroke();
+    nodeBox(n[1], n[2], n[3], n[4], n[0], "", active === 3 + i ? "run" : (active > 3 + i ? "ok" : "idle"), t);
+  });
+  // traveling pulse dot
+  const prog = (t * 0.55) % 1;
+  ctx.save(); ctx.fillStyle = C.gold; ctx.shadowColor = C.gold; ctx.shadowBlur = 16;
+  ctx.beginPath(); ctx.arc(bx+245 + Math.sin(prog*Math.PI*2)*60, 120 + prog*410, 6, 0, Math.PI*2); ctx.fill();
+  ctx.restore();
+}
+
+function drawVisual(seg, t, x, y, w, h) {
+  const lt = t - seg.start;
+  const dur = Math.max(0.1, seg.end - seg.start);
+  const p = clamp(lt / dur);
+  const cx = x + w/2, cy = y + h/2;
+  ctx.save();
+  ctx.translate(0, (1 - easeOut(lt / 0.8)) * 22);
+  ctx.globalAlpha = easeOut(lt / 0.7);
+
+  const id = seg.id;
+  if (id === "s01") {
+    ctx.fillStyle = C.amber; ctx.font = "700 26px " + FONT;
+    ctx.fillText("BEHAVIOR TREE · MINIMAL CORE", x + 30, y + 44);
+    ctx.fillStyle = C.ink; ctx.font = "700 64px " + FONT;
+    ctx.fillText("一棵树，三个状态，一个 Tick", x + 30, y + 128);
+    treeMini(x + 10, y + 20, t, Math.floor(t * 1.3) % 7);
+  } else if (id === "s02") {
+    ctx.fillStyle = C.sub; ctx.font = "600 26px " + FONT;
+    ctx.fillText("BTStatus · 标准化反馈机制", x + 30, y + 44);
+    const cards = [
+      ["Success", "逻辑终点 · 完成", C.green],
+      ["Failure", "逻辑终点 · 中断", C.coral],
+      ["Running", "跨多个 Tick 继续", C.amber]
+    ];
+    cards.forEach((c, i) => {
+      const bx = x + 30 + i * 360, by = y + 100 + (i === 2 ? 12*Math.sin(t*4) : 0);
+      panel(bx, by, 330, 220, 20, c[2] + "88", "rgba(16,21,29,0.9)");
+      ctx.fillStyle = c[2]; ctx.font = "700 44px " + FONT_EN;
+      ctx.fillText(c[0], bx + 26, by + 150);
+      ctx.fillStyle = C.sub; ctx.font = "500 22px " + FONT;
+      ctx.fillText(c[1], bx + 26, by + 190);
+      if (i === 2) {
+        const ring = (t % 1);
+        ctx.strokeStyle = "rgba(232,163,61," + (0.5 - ring*0.5) + ")"; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(bx + 270, by + 56, 12 + ring*22, 0, Math.PI*2); ctx.stroke();
+      }
+    });
+    // tick timeline
+    const tx = x + 60, ty = y + 430;
+    ctx.strokeStyle = "rgba(255,255,255,0.18)"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(tx + 980, ty); ctx.stroke();
+    for (let i = 0; i < 10; i++) {
+      const px = tx + i * 105;
+      ctx.fillStyle = i >= 4 && i <= 7 ? C.amber : "rgba(255,255,255,0.3)";
+      ctx.beginPath(); ctx.arc(px, ty, i >= 4 && i <= 7 ? 8 : 5, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = C.dim; ctx.font = "500 16px " + FONT_EN;
+      ctx.fillText("T" + i, px - 8, ty + 30);
+    }
+    ctx.fillStyle = C.amber; ctx.font = "600 21px " + FONT;
+    ctx.fillText("Running 持续 4 个 Tick，动作不被打断", tx + 420, ty - 24);
+  } else if (id === "s03") {
+    ctx.fillStyle = C.sub; ctx.font = "600 26px " + FONT;
+    ctx.fillText("BTNode.tick() · 外部脉冲驱动", x + 30, y + 44);
+    nodeBox(x + 60, y + 90, 300, 110, "BTNode", "abstract tick(): BTStatus", "sel", t);
+    // heartbeat wave
+    const wx = x + 60, wy = y + 330, ww = 1020, wh = 190;
+    panel(wx, wy, ww, wh, 18);
+    ctx.beginPath();
+    for (let i = 0; i <= 240; i++) {
+      const q = i / 240;
+      const px = wx + 20 + q * (ww - 40);
+      const phase = ((q * 6 + t * 0.9) % 1);
+      const spike = Math.exp(-Math.pow((phase - 0.5) * 18, 2)) * 70;
+      const py = wy + wh/2 + 34 - spike;
+      i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+    }
+    ctx.strokeStyle = C.teal; ctx.lineWidth = 4; ctx.stroke();
+    ctx.fillStyle = C.amber; ctx.font = "700 26px " + FONT_EN;
+    ctx.fillText("setInterval( tick, 1000 )  // 1 Hz", wx + 24, wy + 40);
+    ctx.fillStyle = C.dim; ctx.font = "500 20px " + FONT;
+    ctx.fillText("外部时钟每滴答一次，整棵树就重新评估一次", wx + 24, wy + wh - 22);
+  } else if (id === "s04") {
+    ctx.fillStyle = C.sub; ctx.font = "600 26px " + FONT;
+    ctx.fillText("Sequence · 逻辑与（AND）", x + 30, y + 44);
+    nodeBox(x + 390, y + 80, 300, 70, "Sequence", "", "sel", t);
+    const steps = ["A 寻路", "B 开门", "C 进入"];
+    const active = Math.floor((t * 0.8) % 5);
+    steps.forEach((s, i) => {
+      const bx = x + 90 + i*340, by = y + 240;
+      ctx.strokeStyle = "rgba(255,255,255,0.22)"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(x+540, y+150); ctx.lineTo(x+540, y+195); ctx.lineTo(bx+140, y+195); ctx.lineTo(bx+140, by); ctx.stroke();
+      const st = active === i ? "run" : (active > i && active < 4 ? "ok" : (active === 4 && i===1 ? "fail" : (active === 4 ? "ok" : "idle")));
+      nodeBox(bx, by, 280, 74, s, i === 1 ? "条件失败 → 中断" : (i === 2 ? "进入成功" : ""), st, t);
+      if (i < 2) arrow(bx + 285, by + 37, bx + 330, by + 37, "rgba(255,255,255,0.25)", 2);
+    });
+    ctx.fillStyle = C.sub; ctx.font = "500 22px " + FONT;
+    ctx.fillText(active === 4 ? "B 返回 Failure：Sequence 立即失败并向上反馈" : "当前节点 Success 才继续下一个；遇 Failure 短路", x + 90, y + 420);
+  } else if (id === "s05") {
+    ctx.fillStyle = C.sub; ctx.font = "600 26px " + FONT;
+    ctx.fillText("Selector · 逻辑或（OR）+ 优先级", x + 30, y + 44);
+    nodeBox(x + 400, y + 80, 280, 70, "Selector", "从左到右按优先级", "sel", t);
+    const opts = [["P1 找掩体", "最高优先"], ["P2 寻找玩家", "备选"], ["P3 原地警戒", "兜底"]];
+    const active = Math.floor((t * 0.7) % 4);
+    opts.forEach((o, i) => {
+      const bx = x + 80 + i*360, by = y + 250;
+      ctx.strokeStyle = "rgba(255,255,255,0.2)"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(x+540, y+150); ctx.lineTo(x+540, y+205); ctx.lineTo(bx+150, y+205); ctx.lineTo(bx+150, by); ctx.stroke();
+      nodeBox(bx, by, 300, 82, o[0], o[1], active === i ? "run" : (active > i ? "fail" : "idle"), t);
+    });
+    ctx.fillStyle = C.gold; ctx.font = "600 23px " + FONT;
+    ctx.fillText(active === 3 ? "三个都失败 → Selector 返回 Failure" : "遇到 Success 或 Running 即停止遍历", x + 80, y + 420);
+  } else if (id === "s06") {
+    ctx.fillStyle = C.sub; ctx.font = "600 26px " + FONT;
+    ctx.fillText("叶子节点 · 感知与执行", x + 30, y + 44);
+    // condition
+    panel(x + 60, y + 100, 470, 380, 22); 
+    ctx.fillStyle = C.teal; ctx.font = "700 36px " + FONT_EN; ctx.fillText("Condition", x + 90, y + 158);
+    ctx.fillStyle = C.ink; ctx.font = "500 22px " + FONT; ctx.fillText("() => boolean", x + 90, y + 196);
+    const cond = (Math.floor(t * 0.9) % 2) === 0;
+    ctx.fillStyle = cond ? C.green : C.coral; ctx.font = "700 30px " + FONT;
+    ctx.fillText(cond ? "true  → Success" : "false → Failure", x + 90, y + 268);
+    ctx.strokeStyle = "rgba(255,255,255,0.16)"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(x + 90, y + 310); ctx.lineTo(x + 500, y + 310); ctx.stroke();
+    ctx.fillStyle = C.dim; ctx.font = "500 20px " + FONT; ctx.fillText("例：isLowHealth()", x + 90, y + 350);
+    // action
+    panel(x + 580, y + 100, 500, 380, 22);
+    ctx.fillStyle = C.amber; ctx.font = "700 36px " + FONT_EN; ctx.fillText("Action", x + 610, y + 158);
+    ctx.fillStyle = C.ink; ctx.font = "500 22px " + FONT; ctx.fillText("() => BTStatus", x + 610, y + 196);
+    const ap = (t * 0.45) % 1;
+    panel(x + 610, y + 250, 440, 26, 13, "rgba(255,255,255,0.12)", "rgba(255,255,255,0.06)");
+    ctx.fillStyle = ap < 0.8 ? C.amber : C.green;
+    rr(x + 610, y + 250, Math.max(20, 440 * Math.min(1, ap / 0.8)), 26, 13); ctx.fill();
+    ctx.fillStyle = C.gold; ctx.font = "600 22px " + FONT;
+    ctx.fillText(ap < 0.8 ? "进度未完成 → Running" : "完成 → Success", x + 610, y + 330);
+    ctx.fillStyle = C.dim; ctx.font = "500 20px " + FONT; ctx.fillText("例：AttackPlayer()", x + 610, y + 370);
+  } else if (id === "s07") {
+    ctx.fillStyle = C.sub; ctx.font = "600 26px " + FONT;
+    ctx.fillText("BTDecorator · 包装单个子节点", x + 30, y + 44);
+    // repeat forever
+    panel(x + 60, y + 100, 480, 330, 22);
+    ctx.fillStyle = C.amber; ctx.font = "700 30px " + FONT; ctx.fillText("RepeatForever", x + 90, y + 150);
+    const cyc = (t * 0.8) % 1;
+    ctx.strokeStyle = "rgba(232,163,61,0.6)"; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(x + 300, y + 250, 78, -Math.PI/2, -Math.PI/2 + cyc * Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = C.ink; ctx.font = "600 20px " + FONT; ctx.textAlign = "center";
+    ctx.fillText("永远返回 Running", x + 300, y + 258); ctx.textAlign = "left";
+    ctx.fillStyle = C.dim; ctx.font = "500 19px " + FONT; ctx.fillText("无视子节点结果，保持整条逻辑链激活", x + 90, y + 392);
+    // inverter
+    panel(x + 580, y + 100, 500, 330, 22);
+    ctx.fillStyle = C.teal; ctx.font = "700 30px " + FONT; ctx.fillText("Inverter", x + 610, y + 150);
+    const flip = (Math.floor(t * 1.1) % 2) === 0;
+    nodeBox(x + 620, y + 210, 150, 62, flip ? "Success" : "Failure", "", flip ? "ok" : "fail", t);
+    arrow(x + 790, y + 241, x + 890, y + 241, C.teal, 3);
+    nodeBox(x + 900, y + 210, 150, 62, flip ? "Failure" : "Success", "", flip ? "fail" : "ok", t);
+    ctx.fillStyle = C.dim; ctx.font = "500 19px " + FONT; ctx.fillText("成功与失败对调，条件检查可复用", x + 610, y + 392);
+  } else if (id === "s08") {
+    ctx.fillStyle = C.sub; ctx.font = "600 26px " + FONT;
+    ctx.fillText("CombatAI · 原片实战树", x + 30, y + 44);
+    treeMini(x + 10, y + 10, t, Math.floor(t * 1.6) % 7);
+    ctx.fillStyle = C.gold; ctx.font = "600 22px " + FONT;
+    ctx.fillText("RepeatForever → Sequence → Selector → 攻击成功", x + 30, y + 560);
+  } else if (id === "s09") {
+    ctx.fillStyle = C.sub; ctx.font = "600 26px " + FONT;
+    ctx.fillText("原片落点 · 引擎编辑器 vs 底层原理", x + 30, y + 44);
+    panel(x + 60, y + 100, 460, 360, 22);
+    ctx.fillStyle = C.ink; ctx.font = "700 32px " + FONT; ctx.fillText("可视化编辑器", x + 90, y + 156);
+    // little node graph
+    const gx = x + 170, gy = y + 230;
+    [["S", gx, gy], ["A", gx - 100, gy + 110], ["B", gx + 100, gy + 110], ["C", gx, gy + 210]].forEach((n, i) => {
+      ctx.strokeStyle = "rgba(255,255,255,0.25)"; ctx.lineWidth = 2;
+      if (i > 0) { ctx.beginPath(); ctx.moveTo(gx+36, gy+26); ctx.lineTo(n[1]+32, n[2]); ctx.stroke(); }
+      nodeBox(n[1], n[2], 70, 46, n[0], "", i === (Math.floor(t*0.9)%4) ? "run" : "idle", t);
+    });
+    panel(x + 580, y + 100, 500, 360, 22);
+    ctx.fillStyle = C.amber; ctx.font = "700 32px " + FONT; ctx.fillText("Tick 与脉冲本质", x + 610, y + 156);
+    ctx.beginPath();
+    for (let i = 0; i <= 200; i++) {
+      const q = i / 200, px = x + 610 + q * 430;
+      const phase = (q * 4 + t * 0.8) % 1;
+      const py = y + 310 - Math.exp(-Math.pow((phase - 0.5) * 16, 2)) * 76;
+      i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+    }
+    ctx.strokeStyle = C.amber; ctx.lineWidth = 4; ctx.stroke();
+    ctx.fillStyle = C.dim; ctx.font = "500 20px " + FONT; ctx.fillText("讲者：理解本质，才能构建复杂稳定的电子生命", x + 610, y + 420);
+  } else if (id === "s10") {
+    ctx.fillStyle = C.sub; ctx.font = "600 26px " + FONT;
+    ctx.fillText("行为树的短板 → 让 LLM 做编译层", x + 30, y + 44);
+    const items = ["创作成本高", "开放语义弱", "长程规划 / 记忆", "静态优先级"];
+    items.forEach((it, i) => {
+      const bx = x + 50 + i*250, by = y + 100;
+      panel(bx, by, 220, 70, 14, "rgba(232,106,90,0.35)", "rgba(30,18,18,0.6)");
+      ctx.fillStyle = "#F4B0A6"; ctx.font = "600 22px " + FONT; ctx.fillText(it, bx + 16, by + 44);
+      ctx.strokeStyle = "rgba(232,106,90,0.35)"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(bx + 110, by + 70); ctx.lineTo(bx + 110, by + 104); ctx.stroke();
+    });
+    // pipeline
+    const steps = ["工具目录 Schema", "LLM 编译树 JSON", "校验 / 深度上限", "热挂载 → Tick"];
+    steps.forEach((st, i) => {
+      const bx = x + 50 + i*262, by = y + 300;
+      nodeBox(bx, by, 228, 84, st, "", i === Math.min(3, Math.floor((t*0.8)%4)) ? "run" : "idle", t);
+      if (i < 3) arrow(bx + 232, by + 42, bx + 258, by + 42, "rgba(78,205,196,0.6)", 2);
+    });
+    ctx.fillStyle = C.teal; ctx.font = "600 22px " + FONT;
+    ctx.fillText("慢思考放规划层，快执行留在 Tick 层；输出必须校验 + 可回退", x + 50, y + 440);
+  } else if (id === "s11") {
+    ctx.fillStyle = C.sub; ctx.font = "600 26px " + FONT;
+    ctx.fillText("Jev 式 DecisionModel · 热路径快判断", x + 30, y + 44);
+    const cards = [
+      ["Noul", "是否？", "false / true", C.teal, "isLowHealth()"],
+      ["Choice", "选哪个？", "A / B / C", C.amber, "Selector 优先级"],
+      ["Score", "打几分？", "0.0 – 1.0", C.violet, "Utility 打分"]
+    ];
+    const active = Math.floor(t * 0.8) % 3;
+    cards.forEach((c, i) => {
+      const bx = x + 50 + i*346, by = y + 110 + (active === i ? -6*Math.sin(t*6) : 0);
+      panel(bx, by, 310, 250, 20, (active === i ? c[3] : "rgba(255,255,255,0.12)"), "rgba(16,21,29,0.9)");
+      ctx.fillStyle = c[3]; ctx.font = "700 40px " + FONT_EN; ctx.fillText(c[0], bx + 24, by + 78);
+      ctx.fillStyle = C.ink; ctx.font = "600 24px " + FONT; ctx.fillText(c[1], bx + 24, by + 124);
+      ctx.fillStyle = C.dim; ctx.font = "500 21px " + FONT_EN; ctx.fillText(c[2], bx + 24, by + 164);
+      ctx.fillStyle = C.sub; ctx.font = "500 19px " + FONT; ctx.fillText("→ " + c[4], bx + 24, by + 212);
+    });
+    ctx.fillStyle = C.gold; ctx.font = "600 22px " + FONT;
+    ctx.fillText("枚举/分数代替自由文本：更低延迟、无解析失败；不是每帧都调用，适合低频判定节点", x + 50, y + 430);
+    const lb = ((t * 0.9) % 1);
+    ctx.fillStyle = "rgba(232,163,61,0.25)"; rr(x + 50, y + 470, 1000, 16, 8); ctx.fill();
+    ctx.fillStyle = C.amber; rr(x + 50, y + 470, 1000 * (0.2 + 0.7*lb), 16, 8); ctx.fill();
+  } else if (id === "s12") {
+    ctx.fillStyle = C.sub; ctx.font = "600 26px " + FONT;
+    ctx.fillText("三层架构 · AI 小镇 × 道馆馆主", x + 30, y + 40);
+    const layers = [
+      ["慢层 · LLM 规划 / 编译", "目标拆解 → 生成 / 重规划行为树", C.violet],
+      ["结构层 · Behavior Tree", "Sequence / Selector / Decorator / Running", C.amber],
+      ["快层 · DecisionModel", "Jev 式 Choice / Noul / Score", C.teal]
+    ];
+    layers.forEach((l, i) => {
+      const bx = x + 50, by = y + 70 + i*118, bw = 960;
+      panel(bx, by, bw, 94, 18, l[2] + "66", "rgba(16,21,29,0.88)");
+      ctx.fillStyle = l[2]; ctx.font = "700 28px " + FONT; ctx.fillText(l[0], bx + 28, by + 44);
+      ctx.fillStyle = C.sub; ctx.font = "500 21px " + FONT; ctx.fillText(l[1], bx + 28, by + 76);
+      const dotX = bx + bw - 40 - ((t * 120 + i*180) % (bw - 80));
+      ctx.fillStyle = l[2]; ctx.globalAlpha = 0.7;
+      ctx.beginPath(); ctx.arc(dotX, by + 47, 5, 0, Math.PI*2); ctx.fill(); ctx.globalAlpha = 1;
+    });
+    const gyms = ["小刚·岩石", "小霞·水", "马志士·电", "莉佳·草", "阿桔·毒", "娜姿·超能", "夏伯·火", "坂木·地面"];
+    gyms.forEach((g, i) => {
+      const bx = x + 50 + (i % 4) * 245, by = y + 440 + Math.floor(i / 4) * 46;
+      panel(bx, by, 228, 36, 18, "rgba(255,255,255,0.14)", "rgba(255,255,255,0.05)");
+      ctx.fillStyle = C.ink; ctx.font = "500 18px " + FONT; ctx.textAlign = "center";
+      ctx.fillText(g, bx + 114, by + 24); ctx.textAlign = "left";
+    });
+  }
+  ctx.restore();
+}
+
+function chrome(t, seg, index) {
+  const n = (TL.segments || []).length || 1;
+  ctx.textBaseline = "middle";
+  // top bar
+  ctx.fillStyle = C.dim; ctx.font = "600 20px " + FONT;
+  ctx.fillText(TITLE, 70, 46);
+  ctx.textAlign = "right";
+  ctx.fillText(pad2(index + 1) + " / " + pad2(n) + "  ·  " + (seg.chapter || ""), W - 70, 46);
+  ctx.textAlign = "left";
+  ctx.strokeStyle = "rgba(255,255,255,0.10)"; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(70, 72); ctx.lineTo(W - 70, 72); ctx.stroke();
+  // progress bar
+  const p = clamp(t / TL.total);
+  ctx.fillStyle = "rgba(255,255,255,0.10)"; rr(70, H - 24, W - 140, 5, 3); ctx.fill();
+  ctx.fillStyle = C.amber; rr(70, H - 24, Math.max(6, (W - 140) * p), 5, 3); ctx.fill();
+  ctx.fillStyle = C.dim; ctx.font = "500 16px " + FONT_EN;
+  ctx.fillText("BT x LLM x Jev  ·  " + TL.total.toFixed(1) + "s", 70, H - 46);
+  ctx.textAlign = "right"; ctx.fillText(SUBTITLE, W - 70, H - 46); ctx.textAlign = "left";
+}
+
+function drawSegment(t, seg) {
+  const lt = t - seg.start;
+  const dur = Math.max(0.1, seg.end - seg.start);
+  const reveal = easeOut(lt / 0.7);
+
+  // left visual stage
+  const vx = 70, vy = 96, vw = 1120, vh = 700;
+  panel(vx, vy, vw, vh, 26, "rgba(255,255,255,0.08)", "rgba(9,13,19,0.62)");
+  drawVisual(seg, t, vx, vy, vw, vh);
+
+  // right side info panel
+  const rx = 1230, ry = 96, rw = 620, rh = 700;
+  panel(rx, ry, rw, rh, 26, "rgba(255,255,255,0.08)", "rgba(15,20,28,0.85)");
+  ctx.save();
+  ctx.globalAlpha = reveal;
+  ctx.fillStyle = C.amber; ctx.font = "700 22px " + FONT;
+  ctx.fillText((seg.chapter || "").toUpperCase(), rx + 36, ry + 52);
+  // metric
+  if (seg.metric) {
+    panel(rx + 32, ry + 84, rw - 64, 150, 18, "rgba(232,163,61,0.28)", "rgba(232,163,61,0.08)");
+    ctx.fillStyle = C.dim; ctx.font = "600 17px " + FONT_EN;
+    ctx.fillText(seg.metric.label || "METRIC", rx + 56, ry + 116);
+    ctx.fillStyle = C.ink; ctx.font = "700 46px " + FONT;
+    ctx.fillText(seg.metric.value || "", rx + 56, ry + 170, rw - 110);
+    ctx.fillStyle = C.sub; ctx.font = "500 19px " + FONT;
+    ctx.fillText(seg.metric.note || "", rx + 56, ry + 212, rw - 110);
+  }
+  // tags
+  const tags = seg.tags || [];
+  ctx.fillStyle = C.dim; ctx.font = "600 17px " + FONT_EN;
+  ctx.fillText("KEY POINTS", rx + 36, ry + 276);
+  tags.forEach((tg, i) => {
+    const tp = easeOut((lt - 0.25 - i * 0.18) / 0.6);
+    if (tp <= 0) return;
+    ctx.save(); ctx.globalAlpha = reveal * tp;
+    const ty = ry + 312 + i * 70;
+    panel(rx + 32, ty, rw - 64, 54, 14, "rgba(255,255,255,0.11)", "rgba(255,255,255,0.04)");
+    ctx.fillStyle = [C.teal, C.amber, C.violet][i % 3];
+    ctx.beginPath(); ctx.arc(rx + 58, ty + 27, 5, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = C.ink; ctx.font = "600 22px " + FONT;
+    ctx.fillText(tg, rx + 78, ty + 29, rw - 130);
+    ctx.restore();
+  });
+  // timecode
+  ctx.fillStyle = C.dim; ctx.font = "500 18px " + FONT_EN;
+  const mmss = (s) => pad2(Math.floor(s / 60)) + ":" + pad2(Math.floor(s % 60));
+  ctx.fillText("SEGMENT " + seg.id.toUpperCase() + "  ·  " + mmss(seg.start) + " — " + mmss(seg.end), rx + 36, ry + rh - 34);
+  ctx.restore();
+
+  // bottom subtitle
+  const subY = 818;
+  const grad = ctx.createLinearGradient(0, subY - 20, 0, H - 50);
+  grad.addColorStop(0, "rgba(7,9,13,0)"); grad.addColorStop(0.35, "rgba(7,9,13,0.82)"); grad.addColorStop(1, "rgba(7,9,13,0.96)");
+  ctx.fillStyle = grad; ctx.fillRect(0, subY - 20, W, H - subY);
+  ctx.save();
+  ctx.globalAlpha = reveal;
+  ctx.fillStyle = C.ink; ctx.font = "500 31px " + FONT;
+  const lines = wrapLines(seg.text || "", W - 260, "500 31px " + FONT).slice(0, 3);
+  lines.forEach((ln, i) => ctx.fillText(ln, 130, subY + 28 + i * 44));
+  ctx.restore();
+  // accent underline moving
+  const ux = 130 + ((t * 220) % (W - 260));
+  ctx.fillStyle = "rgba(232,163,61,0.6)"; rr(ux, subY - 6, 90, 3, 2); ctx.fill();
+}
+
+function segmentAt(t) {
+  const segs = TL.segments || [];
+  for (let i = 0; i < segs.length; i++) {
+    if (t < segs[i].end || i === segs.length - 1) return { seg: segs[i], index: i };
+  }
+  return { seg: { id: "-", chapter: "", text: "", start: 0, end: 1 }, index: 0 };
+}
+
+window.renderAt = (t) => {
+  ctx.clearRect(0, 0, W, H);
+  const { seg, index } = segmentAt(t);
+  const k = 1.0 + 0.016 * (t / Math.max(1, TL.total));
+  ctx.save();
+  ctx.translate(W/2, H/2); ctx.scale(k, k); ctx.translate(-W/2, -H/2);
+  background(t);
+  drawSegment(t, seg);
+  ctx.restore();
+  chrome(t, seg, index);
+  const fade = Math.min(1, clamp(t / 0.45), clamp((TL.total - t) / 0.45));
+  if (fade < 1) { ctx.fillStyle = "rgba(0,0,0," + (1 - fade).toFixed(3) + ")"; ctx.fillRect(0, 0, W, H); }
+};
+
+async function boot() {
+  await document.fonts.load("600 31px " + FONT);
+  await document.fonts.load("700 64px " + FONT);
+  await document.fonts.ready;
+  window.renderAt(0);
+  window.__ready = true;
+}
+boot();
+</script>
+</body>
+</html>

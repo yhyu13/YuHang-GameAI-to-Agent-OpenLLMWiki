@@ -1,0 +1,28 @@
+{
+  "bvid": "BV18BFKzDETh",
+  "title": "游戏AI行为树（Behavior Tree）：代码实战",
+  "desc": "上期视频深度拆解游戏 AI 核心架构——行为树。从底层 Tick 机制、节点类型到分层架构，像搭积木一样赋予 NPC 真实的生命感。https://www.bilibili.com/video/BV1wN6cBgEJn\n\n在了解了行为树的设计思想与核心架构后，本期视频我们将进入实战环节，使用 TypeScript 编写一套轻量化的代码实现",
+  "owner": "索拉斯的熔炉",
+  "pubdate": 1770015848,
+  "duration_sec": 156.5,
+  "source_url": "https://b23.tv/cR7rhpy",
+  "resolved_url": "https://www.bilibili.com/video/BV18BFKzDETh",
+  "resolution": [
+    852,
+    480
+  ],
+  "video_stream": {
+    "id": "100023+30280",
+    "bandwidth": 0
+  },
+  "audio_stream": {
+    "id": "",
+    "bandwidth": 0
+  },
+  "bytes": {
+    "video": 0,
+    "audio": 0
+  },
+  "mp4": "source/source.mp4",
+  "m4a": ""
+}

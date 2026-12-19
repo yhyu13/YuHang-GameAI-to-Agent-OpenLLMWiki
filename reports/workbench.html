@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Game AI → Agent · OpenLLMWiki Workbench</title>
+<style>
+:root { --bg:#080d14; --panel:#0f1826; --line:#223247; --ink:#eef4fb; --sub:#9fb3ca; --dim:#647a93; --accent:#38bdf8; --gold:#e8a33d; --ok:#4ade80; --violet:#a78bfa; --bad:#f87171; }
+* { box-sizing: border-box; }
+body { margin:0; background: radial-gradient(1100px 640px at 12% -10%, #14263d 0%, var(--bg) 58%); color:var(--ink); font-family:"Segoe UI","Microsoft YaHei","PingFang SC",system-ui,sans-serif; line-height:1.55; }
+.wrap { max-width:1280px; margin:0 auto; padding:26px 16px 64px; }
+h1 { font-size:25px; margin:0 0 6px; letter-spacing:.2px; }
+.lead { color:var(--sub); font-size:13.5px; max-width:920px; margin:0 0 16px; }
+.kpis { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin-bottom:16px; }
+.kpi { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:10px 12px; }
+.kpi .v { font-size:22px; font-weight:700; color:var(--ink); }
+.kpi .l { font-size:11px; color:var(--dim); text-transform:uppercase; letter-spacing:.07em; }
+.tabs { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+.tabs button { background:transparent; color:var(--sub); border:1px solid var(--line); border-radius:999px; padding:6px 14px; font-size:12.5px; cursor:pointer; }
+.tabs button.active { background:var(--accent); color:#04121c; border-color:var(--accent); font-weight:700; }
+.card { background:linear-gradient(180deg,var(--panel),#0b1320); border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:14px; }
+.card h2 { margin:0 0 10px; font-size:15px; color:var(--sub); text-transform:uppercase; letter-spacing:.05em; }
+.grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+.ent { background:#0b1524; border:1px solid var(--line); border-radius:12px; padding:11px 12px; }
+.ent .cat { font-size:10px; color:var(--accent); text-transform:uppercase; letter-spacing:.07em; }
+.ent h3 { margin:2px 0 4px; font-size:14.5px; }
+.ent p { margin:0; font-size:12px; color:var(--sub); }
+.filters { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px; }
+.filters button { background:transparent; color:var(--sub); border:1px solid var(--line); border-radius:999px; padding:4px 10px; font-size:11.5px; cursor:pointer; }
+.filters button.active { background:var(--gold); color:#1a1204; border-color:var(--gold); font-weight:700; }
+table { width:100%; border-collapse:collapse; font-size:12.5px; }
+th, td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { color:var(--dim); font-size:11px; text-transform:uppercase; letter-spacing:.05em; }
+.pill { display:inline-block; font-size:11px; padding:1px 8px; border-radius:999px; border:1px solid currentColor; }
+.ok { color:var(--ok); } .gold { color:var(--gold); } .bad { color:var(--bad); } .violet { color:var(--violet); }
+.flow { font-family:ui-monospace,Consolas,monospace; font-size:12px; color:#cfe3f7; background:#08101a; border:1px solid var(--line); border-radius:10px; padding:10px; overflow:auto; white-space:pre; }
+a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
+.links { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; font-size:12.5px; }
+.links div { background:#0b1524; border:1px solid var(--line); border-radius:10px; padding:9px 11px; }
+.hidden { display:none; }
+footer { color:var(--dim); font-size:11.5px; text-align:center; margin-top:14px; }
+@media (max-width: 860px) { .grid { grid-template-columns:1fr 1fr; } .kpis { grid-template-columns:repeat(2,1fr); } .links { grid-template-columns:1fr; } }
+@media (max-width: 560px) { .grid { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>传统游戏 AI → 现代 Agent · OpenLLMWiki Workbench</h1>
+  <p class="lead">14 张概念实体卡、4 篇综合论题、5 条原子结论、2 个可运行项目（含 32 项断言的 Agent BT 骨架 demo）。一句话：传统游戏 AI 的可迁移核心是「约束下的可信行为工程」——确定性执行骨架 + 环境 affordance / 感知 + 状态外置 + 打分选路 + 节奏治理。</p>
+
+  <div class="kpis">
+    <div class="kpi"><div class="v">14</div><div class="l">Concept entities</div></div>
+    <div class="kpi"><div class="v">4</div><div class="l">Synthesis docs</div></div>
+    <div class="kpi"><div class="v">5</div><div class="l">Conclusions</div></div>
+    <div class="kpi"><div class="v">2</div><div class="l">Projects</div></div>
+    <div class="kpi"><div class="v">32</div><div class="l">Demo checks passed</div></div>
+  </div>
+
+  <div class="tabs">
+    <button data-tab="map" class="active">概念地图</button>
+    <button data-tab="matrix">能力矩阵</button>
+    <button data-tab="arch">混合架构</button>
+    <button data-tab="links">项目与证据</button>
+  </div>
+
+  <section id="tab-map">
+    <div class="card">
+      <h2>Concept Map · 14 Entities</h2>
+      <div class="filters" id="cat-filters"></div>
+      <div class="grid" id="entities"></div>
+    </div>
+    <div class="card">
+      <h2>Synthesis · 4 MOCs</h2>
+      <div class="links">
+        <div><a href="../synthesis/traditional-game-ai-to-agent-hierarchy.md">传统游戏 AI 决策范式 → Agent 分层控制</a><br><span style="color:var(--sub);font-size:11.5px">FSM / BT / GOAP / HTN / Utility / Director</span></div>
+        <div><a href="../synthesis/smart-objects-affordances-agent-tools.md">Smart Objects / Smart Terrain / Affordance → Agent 工具协议</a></div>
+        <div><a href="../synthesis/perception-blackboard-pacing.md">感知-黑板-导演/叙事：状态与节奏</a></div>
+        <div><a href="../synthesis/llm-game-ai-hybrid.md">LLM × 传统游戏 AI 混合架构</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-matrix" class="hidden">
+    <div class="card">
+      <h2>Capability Matrix · 什么问题最适合 / 最不适合</h2>
+      <table>
+        <thead><tr><th>场景</th><th>BT 适配度</th><th>结论</th><th>理由</th></tr></thead>
+        <tbody id="matrix-body"></tbody>
+      </table>
+      <p style="color:var(--sub);font-size:12.5px;margin:10px 0 0">选型 6 问：① 步骤可枚举 ② 跨 tick 异步 Running ③ 失败恢复/重试/回滚 ④ 中断抢占 ⑤ 审计且控制 LLM 成本（只 plan/replan） ⑥ 多流程复用+回归测试。≥6 分上 BT 骨架；3–5 分混合；≤2 分直接 LLM/普通函数。</p>
+    </div>
+  </section>
+
+  <section id="tab-arch" class="hidden">
+    <div class="card">
+      <h2>Hybrid Architecture · 慢规划 / 确定执行 / 快判断</h2>
+      <div class="flow">Goal ──► LLM Planner (only on plan / replan)
+            │  emits plan JSON (behavior-tree DSL)
+            ▼
+        compile_tree()  [whitelist · max depth 10 · max nodes 60]
+            │
+            ▼
+      Runtime.tick()  ──  Status: SUCCESS | FAILURE | RUNNING
+        ├─ Sequence (remembers Running child index)
+        ├─ Selector (re-evaluates from 0 each tick → priority preemption)
+        ├─ Retry / Inverter / Condition / Action
+        ├─ exception → restore blackboard snapshot + rollback last_known_good + reset tree
+        └─ hot_swap(new_root) only after validation; old tree kept on failure
+            │
+            ▼
+      Blackboard (structured state, snapshots)   +   Smart Objects / Tool Catalog (preconditions, effects, locks)
+            │
+            ▼
+      AI Director / Orchestrator (budget, retry cap, pacing, escalation)</div>
+    </div>
+    <div class="card">
+      <h2>Evidence from our demos (32 checks PASS)</h2>
+      <div class="links">
+        <div><b>场景 A 数学辅导</b><br><span style="color:var(--sub);font-size:11.5px">Retry 接住 2 次工具失败 → 计算崩溃触发黑板+树回滚 → 异步 Running → 验算 → 20%；LLM 1 次调用</span></div>
+        <div><b>场景 B single HTML 小游戏</b><br><span style="color:var(--sub);font-size:11.5px">写文件重试 → v1 测试报缺失 → LLM 重规划热替换 v2 → patch → 测试 PASS → snake.html；LLM 2 次调用</span></div>
+        <div><b>场景 C 中断与回滚</b><br><span style="color:var(--sub);font-size:11.5px">Selector 抢占 Running 任务并清 scratch；坏计划崩溃 → 自动回滚 last_known_good + 黑板恢复</span></div>
+        <div><b>关键坑</b><br><span style="color:var(--sub);font-size:11.5px">异常回滚只恢复黑板不 reset 树索引 → Sequence 跳过已回滚步骤；须同时 reset root</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-links" class="hidden">
+    <div class="card">
+      <h2>Projects</h2>
+      <div class="links">
+        <div><a href="../projects/agent-bt-loop-demo/README.md">agent-bt-loop-demo</a><br><span style="color:var(--sub);font-size:11.5px">最小可移植 BT 内核 + AgentLoop；3 场景；32 断言；capability matrix</span></div>
+        <div><a href="../projects/behavior-tree-llm-BV18BFKzDETh/README.md">behavior-tree-llm-BV18BFKzDETh</a><br><span style="color:var(--sub);font-size:11.5px">视频→tier0 skill + 14 页 PPT + 244s 口播 MP4 + AI 小镇 demo + 评审验收</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Reports & Evidence</h2>
+      <div class="links">
+        <div><a href="deep-research-game-ai-for-agents.md">Deep Research 长报告</a></div>
+        <div><a href="../raw/documents/2026-12-19-traditional-game-ai-sources.md">调研来源清单（raw）</a></div>
+        <div><a href="../raw/sessions/2026-12-19-game-ai-to-agent-session.md">会话证据（raw）</a></div>
+        <div><a href="../raw/documents/2026-12-17-behavior-tree-video-bv18bfkz.md">BV18BFKzDETh 视频笔记（raw）</a></div>
+      </div>
+    </div>
+  </section>
+
+  <footer>YuHang · Game AI → Agent OpenLLMWiki · 2026-12-19 · raw 证据只读</footer>
+</div>
+<script>
+var ENTITIES = [
+  {name:"Behavior Tree", file:"behavior-tree.md", cat:"architecture", desc:"三态 + Tick 脉冲 + Sequence/Selector/Decorator；Agent 的确定性执行骨架"},
+  {name:"Finite State Machine", file:"finite-state-machine.md", cat:"concept", desc:"少量互斥状态的状态迁移模型；简单可调试但状态爆炸"},
+  {name:"GOAP", file:"goal-oriented-action-planning.md", cat:"architecture", desc:"前置条件/效果动作库 + 运行时搜索规划；F.E.A.R. 经典"},
+  {name:"HTN", file:"hierarchical-task-network.md", cat:"architecture", desc:"层次任务分解方法；常与 BT 混合（宏观规划+反应执行）"},
+  {name:"Utility AI", file:"utility-ai.md", cat:"architecture", desc:"连续效用曲线打分代替二元条件；IAUS"},
+  {name:"Smart Objects", file:"smart-objects.md", cat:"pattern", desc:"物件自带交互槽位/条件/效果；对应 Agent 工具目录协议"},
+  {name:"Smart Terrain", file:"smart-terrain.md", cat:"pattern", desc:"区域级环境槽位标注；对应环境注册表与锁/租约"},
+  {name:"Affordance", file:"affordance.md", cat:"concept", desc:"对象×行动者能力的可用行动可能性；工具可得性需可感知"},
+  {name:"Perception System", file:"perception-system.md", cat:"architecture", desc:"刺激→黑板事实（来源/时效/置信度），触发重评估"},
+  {name:"Blackboard", file:"blackboard-architecture.md", cat:"architecture", desc:"共享结构化状态与快照；不是聊天记录"},
+  {name:"EQS", file:"environment-query-system.md", cat:"architecture", desc:"Generator→Test→Score 环境查询打分，写回黑板"},
+  {name:"AI Director", file:"ai-director.md", cat:"architecture", desc:"全局节奏/难度治理；对应 orchestrator/预算管理员"},
+  {name:"Storylets / QBN", file:"storylets.md", cat:"pattern", desc:"状态 quality 解锁内容片段；对应按状态可用技能/案例库"},
+  {name:"Needs & Schedules", file:"needs-and-schedules.md", cat:"pattern", desc:"需求衰减 + 作息驱动活动；对应守护任务与 heartbeat"}
+];
+var MATRIX = [
+  ["长任务研究/每日简报 agent", "9/10", "最适合", "跨 tick 异步 + 多工具 + 事实核对 + 可审计"],
+  ["代码/HTML 技术开发 loop", "9/10", "最适合", "写→测→修→交付；失败重规划热替换已实测"],
+  ["浏览器自动化/比价下单/表单", "9/10", "最适合", "确定步骤 + 重试 + 人工确认中断"],
+  ["客服/教务多轮流程", "8.5/10", "适合", "合规、确定性、可审计优先"],
+  ["旅行/日程规划 assistant", "8/10", "适合", "预算 Guard + 用户改主意抢占"],
+  ["数学辅导 personal agent", "6/10", "混合偏适合", "多工具+验算+可打断有增益；单次纯问答不适合"],
+  ["开放研究 / 未知代码库大重构", "5/10", "混合", "BT 只做外层护栏，内层探索交 LLM"],
+  ["Single HTML 一次性小游戏（只问思路）", "3/10", "偏不适合", "纯咨询/创意直接 LLM"],
+  ["纯数学证明 / 探索性建模", "3/10", "不适合", "步骤不可预知，BT 只包验证器外圈"],
+  ["创意写作 / 头脑风暴 / 陪伴聊天", "1/10", "不适合", "无固定步骤，加树变僵硬"],
+  ["单次翻译 / 事实问答 / 分类", "1/10", "不适合", "一个 LLM 调用即可"],
+  ["实时游戏 NPC（原片场景）", "10/10", "BT 原生最适合", "每帧 tick + 战斗抢占；原片不含 LLM"],
+  ["固定审批流 / 纯 DAG 工作流", "4/10", "用工作流引擎更合适", "无 Running 抢占需求时 BT 没优势"]
+];
+
+var entityBox = document.getElementById("entities");
+var catBar = document.getElementById("cat-filters");
+var currentCat = "all";
+var cats = ["all", "architecture", "concept", "pattern"];
+catBar.innerHTML = cats.map(function(c){ return '<button data-cat="' + c + '" class="' + (c===currentCat?'active':'') + '">' + c + '</button>'; }).join("");
+function renderEntities(){
+  var list = ENTITIES.filter(function(e){ return currentCat === "all" || e.cat === currentCat; });
+  entityBox.innerHTML = list.map(function(e){
+    return '<div class="ent"><div class="cat">' + e.cat + '</div><h3><a href="../entity/' + e.file + '">' + e.name + '</a></h3><p>' + e.desc + '</p></div>';
+  }).join("");
+  Array.prototype.forEach.call(catBar.querySelectorAll("button"), function(b){
+    b.onclick = function(){ currentCat = b.getAttribute("data-cat"); Array.prototype.forEach.call(catBar.querySelectorAll("button"), function(x){ x.classList.toggle("active", x === b); }); renderEntities(); };
+  });
+}
+renderEntities();
+document.getElementById("matrix-body").innerHTML = MATRIX.map(function(r){
+  var cls = r[1].indexOf("9")===0 || r[1].indexOf("10")===0 ? "ok" : (r[1].indexOf("1")===0 || r[1].indexOf("3")===0 || r[1].indexOf("4")===0 ? "bad" : "gold");
+  return '<tr><td>' + r[0] + '</td><td><span class="pill ' + cls + '">' + r[1] + '</span></td><td>' + r[2] + '</td><td>' + r[3] + '</td></tr>';
+}).join("");
+
+var tabs = document.querySelectorAll(".tabs button");
+Array.prototype.forEach.call(tabs, function(btn){
+  btn.onclick = function(){
+    Array.prototype.forEach.call(tabs, function(b){ b.classList.toggle("active", b === btn); });
+    ["map", "matrix", "arch", "links"].forEach(function(t){
+      document.getElementById("tab-" + t).classList.toggle("hidden", t !== btn.getAttribute("data-tab"));
+    });
+  };
+});
+</script>
+</body>
+</html>

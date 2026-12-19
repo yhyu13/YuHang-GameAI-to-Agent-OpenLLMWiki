@@ -1,89 +1,91 @@
-# YuHang-OpenLLMWiki: 具备时间序列前向回测与反脆弱预测能力的 Obsidian 知识库模板
+# YuHang · Traditional Game AI → Modern Agents (OpenLLMWiki)
 
-**YuHang-OpenLLMWiki** 是由 Yu Hang 主导、基于 Obsidian 构建并专为与 AI Agent 深度协作设计的领域知识库生产级模板。
-它将 Karpathy 的“LLM Wiki 编译”理念工程化，并通过**严格前向滚动回测（Walk-Forward Backtesting）**与**波普尔反事实证伪协议**，使知识库具备从历史技术偏差中自我纠错迭代、并高置信度预测未来工业落地方案的能力。
+> 一个基于 Obsidian + OpenLLMWiki 结构的公开知识库：系统梳理**传统游戏 AI** 中那些让 NPC 与世界变生动的思想——Behavior Tree、FSM、GOAP、HTN、Utility AI、Smart Objects、Smart Terrain、Affordance、Perception、Blackboard、EQS、AI Director、Storylets、Needs & Schedules——并把它们映射到**现代 LLM Agent 开发**，附两个可运行项目。
 
----
+## 核心判断（先给结论）
 
-## 🌟 核心突破与特色功能
+**余杭的直觉方向成立，但需要精确化**：传统游戏 AI 可迁移的核心不是某个具体算法或引擎实现，而是「**约束下的可信行为工程**」——
 
-1. **零未来窥探的时间序列滚动回测 (Walk-Forward Backtesting)**：
-   - 彻底告别凭空脑洞与谄媚迎合。推演 $T+1$ 年时严格阻断 $\ge T+1$ 年事实，经受历史真值（Ground Truth）对抗检验。
-   - 历史回测偏差强制写回知识库实体与规则层，实现“错误反哺系统”的反脆弱闭环。
-2. **可视化审计大屏 (`reports/visual-report.html`)**：
-   - 仓库内附带自包含、支持离线交互的现代可视化报告，涵盖 2015–2026 全量回测准确率走势图、9 轮判定卡片矩阵与 2027 四大预测方案。
-3. **固化预测通用技能 (`skills/walk-forward-predict/SKILL.md`)**：
-   - 将“事实切片 $\to$ 样本外盲测 $\to$ 真值审计计分 $\to$ 偏差写回失效级联”的方法论固化为通用 Agent Skill，可直接复用于其他技术与行业知识库。
-4. **可选派生视图外挂 (`skills/wiki-visualize/`)**：
-   - 只读读取 canonical 卡片，生成自包含架构派生视图与 manifest（`reports/derived/architecture/`）；Graphify 适配器目前为 placeholder。
-5. **刚性 CLI 约束 (`bin/wiki-lint.mjs`)**：
-   - 基于 AST 静态分析，强制检验 Frontmatter、拓扑度限制（Miller's Law 3~7 实体）、证据行号物理反链、失效证伪条件与反方铁人辩护。
+1. **行为树 = 确定性执行骨架**：Running 跨 tick 异步、Selector 每 tick 重评估抢占、Retry/Decorator、hot-swap/rollback；LLM 只在 plan/replan 介入（已在项目中跑通，32 项断言 PASS）。
+2. **Smart Objects / Smart Terrain / Affordance = Agent 工具协议与环境槽位**：工具/环境声明前置条件、效果、占用与动态可用性，而非只是一份参数表。
+3. **Perception + Blackboard + EQS/Utility = 结构化观察、状态外置与打分选路**：避免上下文烂成聊天记录；工具/模型/文件选择可审计。
+4. **AI Director / Needs & Schedules / Storylets = 预算与节奏治理、守护任务、按状态解锁技能片段**。
 
----
+不可整体照搬：帧率耦合实现、把开放语义/创意写死成树、无抢占需求却上 BT、没有失败恢复需求却套回滚。
 
-## 📁 核心目录结构
+## 入口导航
 
-```
-YuHang-OpenLLMWiki/
-├── .obsidian/               # Obsidian 图谱着色、Dataview 及核心工作区配置
-├── .wikiignore              # 敏感信息过滤与安全忽略名单
-├── AGENTS.md (agent.md)     # Agent 核心宪法：零谄媚、铁人辩护、回测写回闭环、可选外挂边界
-├── schema.md                # Markdown Frontmatter 结构与正文规范
-├── schema.json              # 供 CLI 机械校验的 JSON Schema
-├── design.md                # 认识论哲学、知识编译 DAG 与前向回测认识论
-├── canonical-terms.json     # 规范名词词库（同义词对齐与消歧）
-├── reports/                 # 【可视化大屏、审计报告与只读派生视图】
-│   ├── visual-report.html   # 自包含交互式大屏 (含回测准确率走势与 2027 预测)
-│   ├── derived/architecture/# wiki-visualize 生成的架构派生视图与 manifest
-│   └── README.md            # 报告说明与使用指引
-├── skills/                  # 【固化的 Agent 技能与可选外挂】
-│   ├── walk-forward-predict/# 通用前向滚动回测与预测技能
-│   └── wiki-visualize/      # 可选派生视图外挂（架构图；Graphify 占位）
-├── raw/                     # 【只读·人类领地】原始凭证、历史档案与对话 dump
-│   ├── documents/           # 2015-2026 神经渲染历史真值与回测全量报告
-│   └── sessions/            # 完整 AI 会话记录 (YYYY-MM-DD-slug.md)
-├── entity/                  # 【原子概念】高浓度概念卡 (含历史误区与失效案例写回)
-├── synthesis/               # 【论题中枢 (MOC)】限制 3~7 个实体的系统张力分析
-├── conclusion/              # 【原子推论·抗脆弱认知】一文一主张，带铁人反辩与证伪条件
-└── bin/
-    ├── wiki-lint.mjs        # 基于 AST 与契约的刚性检查 CLI
-    └── wiki-lint.ps1        # Windows 一键执行封装脚本
-```
+| 入口 | 说明 |
+|---|---|
+| `reports/workbench.html` | **单文件交互式总览**（概念地图 / 能力矩阵 / 混合架构 / 项目链接），浏览器直接打开 |
+| `reports/deep-research-game-ai-for-agents.md` | Deep Research 长报告（六条线全景、逐项映射、能力矩阵、反模式、开放问题、来源） |
+| `entity/` | 14 张概念实体卡（定义 / 机制 / 边界 / 关联） |
+| `synthesis/` | 4 篇综合论题（决策范式分层、Smart Objects→工具协议、感知-黑板-导演、LLM × 游戏 AI 混合架构） |
+| `conclusion/` | 5 条原子结论（含铁人反方论据、证伪条件、raw 证据反链） |
+| `raw/` | 原始证据层（只读）：视频笔记、来源清单、会话证据 |
+| `projects/agent-bt-loop-demo/` | 最小可移植 BT 内核 + AgentLoop：数学辅导 / single HTML 小游戏 / 中断回滚 三场景，32 项断言 |
+| `projects/behavior-tree-llm-BV18BFKzDETh/` | 前一项目：BV18BFKzDETh 视频 → tier0 skill + 14 页 PPT + 244 秒口播 MP4 + AI 小镇 demo + 评审与验收 |
+| `HANDOFF.md` | 当前状态、已完成、待办、下一步入口 |
+| `roles/` | 对接角色执行清单（研究者 / 维护者 / Agent 构建者） |
 
----
+## 已有落地项目的实测结果
 
-## 📊 2015–2026 神经渲染全量回测成绩单
+- **agent-bt-loop-demo**：`projects/agent-bt-loop-demo/tests/test_demo.py` → TOTAL 32 checks PASSED。
+  - 场景 A 数学辅导：查公式瞬时失败 2 次被 Retry 接住 → 计算后端崩溃触发黑板快照+树索引回滚 → 异步计算 Running 跨 tick → 验算 → 答题 20%；LLM 仅调用 1 次。
+  - 场景 B single HTML 小游戏：写文件重试 → v1 测试报 missing(score, restart) → 触发 LLM 重规划热替换 v2 → patch → 测试 Running→PASS → 交付 `demos/out/snake.html`；LLM 2 次调用。
+  - 场景 C：Selector 抢占 Running 任务并清 scratch；坏计划热替换后崩溃 → 自动回滚 last_known_good 旧树 + 黑板恢复。
+- **behavior-tree-llm-BV18BFKzDETh**：`docs/ACCEPTANCE.md` 记录 verify_all 11/11 PASS；技能容量分 10.0（tier0）；3 模型 3 轮评审 R3 一致 HIGH（9.36/9.29/9.20），0 P0/P1；对抗评审问题已修复并复验 HIGH。
 
-| 回测窗口 | 输入截止年 | 盲测目标年 | 核心命中技术路径 (Hits) | 准确率评分 |
-|---|:---:|:---:|---|:---:|
-| **Window 1** | 2017 | **2018** | 预测体素网格必被抛弃，点云与连续隐式几何萌芽 | **75%** |
-| **Window 2** | 2018 | **2019** | 命中坐标 MLP 连续距离场突破 (DeepSDF/OccNet) | **85%** |
-| **Window 3** | 2019 | **2020** | 命中光学体绘制与坐标场结合 (**NeRF 诞生**) | **90%** |
-| **Window 4** | 2020 | **2021** | 命中空间八叉树与张量分解加速 (PlenOctrees) | **85%** |
-| **Window 5** | 2021 | **2022** | 命中多分辨率哈希网格 (**Instant-NGP**) 与圆锥反走样 | **92%** |
-| **Window 6** | 2022 | **2023** | 精准命中可微瓦片光栅化显式基元 (**3DGS 诞生**) | **95%** |
-| **Window 7** | 2023 | **2024** | 命中锚点压缩 (Scaffold-GS)、2DGS 法线重构与抗走样 | **90%** |
-| **Window 8** | 2024 | **2025** | 命中连续介质力学绑定 (MPM-GS) 与神经漫反射解耦 | **88%** |
-| **Window 9** | 2025 | **2026** | 命中硬件光追原生求交试验与虚幻引擎 Nanite 合流 | **86%** |
+## 能力矩阵速览
 
-* **全周期综合加权平均准确率：87.3%**
+| 场景 | BT 适配度 | 结论 |
+|---|---|---|
+| 长任务研究/每日简报、代码/HTML 开发 loop、浏览器自动化 | 9/10 | **最适合** |
+| 客服/教务多轮流程、旅行/日程规划 | 8–8.5/10 | 适合 |
+| 数学辅导 personal agent（多工具+验算+可打断） | 6/10 | 混合偏适合（单次纯问答不适合） |
+| 开放研究 / 未知代码库大重构 | 5/10 | 混合（BT 只做外层护栏） |
+| Single HTML 一次性小游戏（只问思路）、纯数学证明 | 3/10 | 偏不适合 |
+| 创意写作 / 头脑风暴 / 聊天、单次翻译 / 事实问答 | 1/10 | 不适合 |
+| 实时游戏 NPC（原片场景） | 10/10 | BT 原生最适合（原片不含 LLM） |
 
----
+选型 6 问与完整矩阵见 `reports/deep-research-game-ai-for-agents.md` 与 `projects/agent-bt-loop-demo/CAPABILITY_MATRIX.md`。
 
-## 🚀 快速上手与检验
+## 怎么校验 / 贡献
 
-```bash
-# 运行刚性规范与反链自动化校验
+```powershell
+# 知识库契约校验（实体/综合/结论 frontmatter、证据反链）
 npm run lint
 
-# 生成架构派生视图（只读派生自 canonical 卡片）
-npm run visualize:architecture
+# agent-bt-loop-demo 验收（32 checks）
+python projects/agent-bt-loop-demo/tests/test_demo.py
 
-# 校验派生视图是否过期
-npm run visualize:architecture:check
+# 前一项目总验收（11/11，需要 Playwright 与视频流水线）
+python projects/behavior-tree-llm-BV18BFKzDETh/tests/verify_all.py
 ```
 
----
+新增内容规则见 `AGENTS.md` 与 `schema.md`：结论卡必须带 raw/ 证据反链、falsification_condition 与 strongest_dissent；raw/ 只读不改；搜索摘要不能当作已核验事实，需标注来源级别。
+
+## 目录结构
+
+```text
+YuHang-GameAI-to-Agent-OpenLLMWiki/
+├── README.md / AGENTS.md / agent.md / schema.md / design.md / HANDOFF.md
+├── canonical-terms.json / schema.json / package.json / bin/wiki-lint.mjs
+├── raw/          原始证据（视频笔记、检索来源、会话证据）
+├── entity/       14 张概念实体卡
+├── synthesis/    4 篇综合论题
+├── conclusion/   5 条原子结论
+├── reports/      Deep Research 报告 + workbench.html
+├── projects/     agent-bt-loop-demo + behavior-tree-llm-BV18BFKzDETh
+└── roles/        对接角色执行清单
+```
+
+## 边界与诚实声明
+
+- 外部来源为 2026-12-17 / 2026-12-19 的搜索引擎摘要 + 少量官方文档/论文页面摘要；未逐页抓取全文，已在 `raw/documents/2026-12-19-traditional-game-ai-sources.md` 标注检索级别。需要更强核验时应补全文抓取与引用页码。
+- 能力矩阵来自 3 个 demo + 文献判断（high-inference），不是大规模受控 benchmark；下一轮应做纯 ReAct vs BT 骨架的量化对照（见报告「开放问题」）。
+- `projects/behavior-tree-llm-BV18BFKzDETh` 为控制仓库体积，未提交 10GB 渲染帧目录、分段音频与原片 mp4；保留完整 docs、skill、ppt、demo、workbench、tests、reel 脚本/时间轴与成片 mp4。
 
 ## 许可证
+
 MIT License.

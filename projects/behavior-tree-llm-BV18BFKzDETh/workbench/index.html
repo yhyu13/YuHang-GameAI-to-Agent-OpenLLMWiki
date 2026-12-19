@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spec Workbench · Behavior Tree × LLM 交付</title>
+<style>
+  :root {
+    --bg:#0a0f17; --panel:#101825; --panel2:#0d1420; --line:#223044;
+    --ink:#eef2f7; --sub:#9fb0c6; --dim:#64748b;
+    --ok:#4ade80; --run:#fbbf24; --review:#60a5fa; --todo:#94a3b8; --bad:#f87171;
+    --accent:#38bdf8; --gold:#e8a33d; --violet:#a78bfa;
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background: radial-gradient(1200px 700px at 20% -10%, #132238 0%, var(--bg) 55%); color:var(--ink);
+    font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; line-height:1.5; }
+  .wrap { max-width: 1440px; margin: 0 auto; padding: 24px 18px 60px; }
+  header.top { display:flex; flex-wrap:wrap; gap:16px; align-items:flex-end; justify-content:space-between; margin-bottom:18px; }
+  .title h1 { margin:0; font-size: 26px; letter-spacing:.2px; }
+  .title p { margin:6px 0 0; color:var(--sub); font-size:13px; max-width: 860px; }
+  .idchip { font-family: ui-monospace, Consolas, monospace; color:var(--accent); border:1px solid var(--line);
+    background:var(--panel); padding:2px 8px; border-radius:6px; font-size:12px; }
+  .kpis { display:flex; gap:12px; flex-wrap:wrap; }
+  .kpi { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:10px 14px; min-width:112px; }
+  .kpi .v { font-size:22px; font-weight:700; }
+  .kpi .l { font-size:11px; color:var(--dim); text-transform:uppercase; letter-spacing:.08em; }
+  .grid { display:grid; grid-template-columns: 1.15fr .85fr; gap:16px; align-items:start; }
+  @media (max-width: 1000px) { .grid { grid-template-columns: 1fr; } }
+  .card { background:linear-gradient(180deg, var(--panel), var(--panel2)); border:1px solid var(--line); border-radius:16px; padding:16px; margin-bottom:16px; }
+  .card h2 { margin:0 0 10px; font-size:15px; letter-spacing:.04em; color:var(--sub); text-transform:uppercase; }
+  .card h2 span { color:var(--accent); }
+  .problem { font-size:13px; color:var(--ink); }
+  .problem .goal { color:var(--sub); margin-top:6px; }
+  .sessions { display:grid; gap:8px; }
+  .sess { display:grid; grid-template-columns: 46px 1fr auto; gap:10px; align-items:center; padding:9px 10px;
+    border:1px solid var(--line); border-radius:10px; background:rgba(255,255,255,.02); }
+  .sess .sid { font-family:ui-monospace, Consolas, monospace; font-weight:700; color:var(--accent); }
+  .sess .name { font-size:13px; font-weight:600; }
+  .sess .note { font-size:11px; color:var(--dim); }
+  .pill { font-size:11px; padding:2px 8px; border-radius:999px; border:1px solid currentColor; white-space:nowrap; }
+  .st-done { color:var(--ok); } .st-running { color:var(--run); } .st-review { color:var(--review); }
+  .st-todo, .st-pending { color:var(--todo); } .st-blocked { color:var(--bad); }
+  .st-done.pill { background:rgba(74,222,128,.09); } .st-review.pill { background:rgba(96,165,250,.1); }
+  .st-running.pill { background:rgba(251,191,36,.1); }
+  svg text { font-family: "Segoe UI", "Microsoft YaHei", sans-serif; }
+  .legend { display:flex; gap:14px; flex-wrap:wrap; font-size:11px; color:var(--sub); margin-top:8px; }
+  .legend i { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:5px; }
+  table.tasks { width:100%; border-collapse:collapse; font-size:12.5px; }
+  table.tasks th, table.tasks td { text-align:left; padding:8px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  table.tasks th { color:var(--dim); font-weight:600; font-size:11px; text-transform:uppercase; letter-spacing:.06em; }
+  table.tasks td.ev { font-family:ui-monospace, Consolas, monospace; font-size:11px; color:var(--sub); word-break:break-all; }
+  .filters { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px; }
+  .filters button { background:transparent; color:var(--sub); border:1px solid var(--line); padding:4px 10px; border-radius:999px; font-size:11.5px; cursor:pointer; }
+  .filters button.active { color:#08111c; background:var(--accent); border-color:var(--accent); font-weight:700; }
+  .barline { display:flex; height:10px; border-radius:99px; overflow:hidden; background:#182333; margin:8px 0 14px; }
+  .barline > div { height:100%; }
+  .meet { display:grid; gap:6px; }
+  .meet .m { display:flex; justify-content:space-between; gap:8px; align-items:center; font-size:12px; padding:7px 9px; border:1px solid var(--line); border-radius:8px; }
+  .meet code { font-size:10.5px; color:var(--gold); }
+  .blocking { font-size:12.5px; color:var(--sub); }
+  .blocking li { margin-bottom:4px; }
+  footer { margin-top:18px; color:var(--dim); font-size:11.5px; text-align:center; }
+  .arch { width:100%; height:auto; display:block; }
+  @media (max-width: 600px) {
+    .wrap { padding:14px 10px 48px; }
+    .title h1 { font-size:20px; }
+    .kpi { flex:1 1 40%; }
+    .sess { grid-template-columns: 40px 1fr; }
+    .sess .pill { grid-column: 2; justify-self:start; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="title">
+      <h1><span id="t-title"></span> <span class="idchip" id="t-spec"></span></h1>
+      <p id="t-problem"></p>
+    </div>
+    <div class="kpis" id="kpis"></div>
+  </header>
+
+  <div class="grid">
+    <div>
+      <div class="card">
+        <h2>Spec <span>依赖图</span></h2>
+        <svg id="dep-graph" viewBox="0 0 760 360" class="arch" role="img" aria-label="Spec dependency graph"></svg>
+        <div class="legend">
+          <span><i style="background:var(--ok)"></i>done</span>
+          <span><i style="background:var(--run)"></i>running</span>
+          <span><i style="background:var(--review)"></i>review</span>
+          <span><i style="background:var(--todo)"></i>pending</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>架构 <span>交付流水线</span></h2>
+        <svg id="arch-diagram" viewBox="0 0 760 250" class="arch" role="img" aria-label="Architecture diagram"></svg>
+      </div>
+
+      <div class="card">
+        <h2>Tasks <span>执行清单</span></h2>
+        <div class="filters" id="filters"></div>
+        <table class="tasks">
+          <thead><tr><th>ID</th><th>任务</th><th>状态</th><th>证据 / 位置</th></tr></thead>
+          <tbody id="task-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h2>目标 <span>一句话</span></h2>
+        <div class="problem" id="t-goal"></div>
+      </div>
+
+      <div class="card">
+        <h2>Sessions <span>并行调度</span></h2>
+        <div class="sessions" id="sessions"></div>
+      </div>
+
+      <div class="card">
+        <h2>进度 <span>完成度</span></h2>
+        <div id="progress-bars"></div>
+        <svg id="history-chart" viewBox="0 0 520 180" class="arch" role="img" aria-label="Progress history chart"></svg>
+      </div>
+
+      <div class="card">
+        <h2>Council <span>多模型评审</span></h2>
+        <div class="meet" id="meetings"></div>
+        <h2 style="margin-top:14px">Blocking <span>阻塞与待办</span></h2>
+        <ul class="blocking" id="blocking"></ul>
+      </div>
+    </div>
+  </div>
+  <footer id="updated"></footer>
+</div>
+
+<script>
+const DATA = {"title": "Behavior Tree × LLM 交付", "spec": "BV18BFKzDETh", "updated": "2026-12-18", "problem": "156.5 秒的行为树代码实战视频没有覆盖复用、LLM/Jev 决策模型结合、演示与交接；需要一条从视频到 tier0 skill、PPT、口播片、AI 小镇 demo、spec workbench 与手册的完整交付。", "goal": "交付 tier0 高分 skill（≥9.0，3 模型评审 2 轮一致 + 对抗评审）、PPTX、Edge-TTS 口播 MP4、AI 小镇 × 宝可梦馆主 single HTML demo、Spec 进度 workbench、Product/Technical Manual 与 ROLES 清单。", "sessions": [{"id": "S0", "label": "取源 / 转写 / 调研 / Spec", "status": "done", "deps": [], "owner": "Lead", "note": "156.5s 视频；68 段逐字稿；RESEARCH/PROMPT_PRO/spec/plan/tasks；agent-sink；AI-Scrape-Research"}, {"id": "S1", "label": "Skill 包编写", "status": "done", "deps": ["S0"], "owner": "Galileo", "note": "SKILL.md + 4 references + 4 scripts + 3 templates + 2 examples；selftest 155/155；score 10.0"}, {"id": "S2", "label": "PPT 课件", "status": "done", "deps": ["S0"], "owner": "Poincare", "note": "14 页 pptx + preview s01-s14 + check_deck PASS"}, {"id": "S3", "label": "Edge-TTS 口播 MP4", "status": "done", "deps": ["S0", "S1"], "owner": "Lead", "note": "12 段口播 234s；时间轴 244.37s；7331 帧；1080p 30fps 30.3MB；verify PASS"}, {"id": "S4", "label": "AI 小镇 single HTML demo", "status": "done", "deps": ["S0"], "owner": "Euclid", "note": "单文件 212KB；8 馆主 + BT 运行时 + LLM 编译器 + Jev 卡；Playwright 23/23 + smoke ALL PASS + security PASS"}, {"id": "S5", "label": "Spec Workbench 单页 HTML", "status": "done", "deps": ["S0"], "owner": "Lead", "note": "本页：依赖图/架构图/进度/任务表/历史图"}, {"id": "S6", "label": "3 模型评审 ×2 轮 + 对抗评审", "status": "done", "deps": ["S1"], "owner": "Council (3 models)", "note": "R1 7.07/7.25/5.95 → 修复 → R2 8.33/8.82/8.12 → 修复 → R3 9.36/9.29/9.20 全 HIGH；对抗 P1 已修"}, {"id": "S7", "label": "入库 / 安装 / 手册 / 验收", "status": "done", "deps": ["S2", "S3", "S4", "S5", "S6"], "owner": "Lead", "note": "Vault tier0 + manifest + sync + verify-install MATCH；Product/Technical Manual + ROLES；验收全绿"}], "tasks": [{"id": "T01", "title": "下载视频 + 转写 + 摘要", "status": "done", "evidence": "source/source.mp4, source/transcript/"}, {"id": "T02", "title": "外部调研（Jev / BT×LLM / AI Town）", "status": "done", "evidence": "docs/RESEARCH.md + AI-Scrape-Research/"}, {"id": "T03", "title": "Prompt Pro 改写提纲", "status": "done", "evidence": "docs/PROMPT_PRO.md"}, {"id": "T04", "title": "Spec / Plan / Tasks 文档", "status": "done", "evidence": "docs/spec/"}, {"id": "T05", "title": "Skill 包编写", "status": "done", "evidence": "skill/game-ai-behavior-tree-llm/"}, {"id": "T06", "title": "3 模型评审 R1 → 修订 → R2 一致", "status": "done", "evidence": "docs/reviews/"}, {"id": "T07", "title": "对抗评审（不同模型）并修复", "status": "done", "evidence": "docs/reviews/"}, {"id": "T08", "title": "入 AgentSkillsVault tier0 + 安装验证", "status": "done", "evidence": "SKILL/game-dev/tier0/game-ai-behavior-tree-llm"}, {"id": "T09", "title": "PPT 课件 + 预览 + check_deck", "status": "done", "evidence": "ppt/deck.pptx"}, {"id": "T10", "title": "口播稿 + TTS + 时间轴 + 画布 + MP4", "status": "done", "evidence": "reel/out/final.mp4"}, {"id": "T11", "title": "AI 小镇 × 宝可梦馆主 single HTML demo", "status": "done", "evidence": "demo/index.html"}, {"id": "T12", "title": "Playwright 验收 + 截图", "status": "done", "evidence": "tests/, docs/screenshots/"}, {"id": "T13", "title": "Workbench 单页 HTML", "status": "done", "evidence": "workbench/index.html"}, {"id": "T14", "title": "沉淀 agent-sink + AI-Scrape-Research", "status": "done", "evidence": "agent-sink inbox/ + AI-Scrape-Research/"}, {"id": "T15", "title": "Product/Technical Manual + ROLES", "status": "done", "evidence": "docs/handoff/"}, {"id": "T16", "title": "自验收 + 自 review spec + 进度汇总", "status": "done", "evidence": "docs/ACCEPTANCE.md"}], "blocking": [], "history": [{"at": "S0", "done": 4, "total": 16}, {"at": "Wave1 S1/S2/S4", "done": 9, "total": 16}, {"at": "S3 口播片", "done": 10, "total": 16}, {"at": "R1 → 修复", "done": 12, "total": 16}, {"at": "R3 一致 HIGH", "done": 14, "total": 16}, {"at": "交付完成", "done": 16, "total": 16}], "meetings": [{"name": "Council R1", "models": ["openai/gpt-6-luna", "Lead-model", "gpt-5.6-luna"], "verdict": "7.07/7.25/5.95 → 已修"}, {"name": "Council R2", "models": ["openai/gpt-6-luna", "Lead-model", "gpt-5.6-luna"], "verdict": "8.33/8.82/8.12 → 已修"}, {"name": "Council R3", "models": ["openai/gpt-6-luna", "Lead-model", "gpt-5.6-luna"], "verdict": "HIGH 9.28"}, {"name": "Adversarial Critic", "models": ["openai/gpt-6-luna"], "verdict": "P1 fixed"}]};
+const SESSION_POS = {
+  S0:[110,60], S1:[330,60], S2:[330,170], S3:[330,280],
+  S4:[550,60], S5:[550,170], S6:[550,280], S7:[680,170]
+};
+const STATUS_COLOR = { done:"var(--ok)", running:"var(--run)", review:"var(--review)", pending:"var(--todo)", todo:"var(--todo)", blocked:"var(--bad)" };
+const svgNS = "http://www.w3.org/2000/svg";
+function el(tag, attrs={}, parent){ const e=document.createElementNS(svgNS,tag); for(const k in attrs) e.setAttribute(k, attrs[k]); if(parent) parent.appendChild(e); return e; }
+function txt(parent,x,y,text,attrs={}){ const t=el("text", Object.assign({x,y,"font-size":attrs.size||11,fill:attrs.fill||"#cbd5e1","font-weight":attrs.weight||500,"text-anchor":attrs.anchor||"start"}, attrs), parent); t.textContent=text; return t; }
+
+function render(){
+  document.getElementById("t-title").textContent = DATA.title;
+  document.getElementById("t-spec").textContent = DATA.spec;
+  document.getElementById("t-problem").textContent = DATA.problem;
+  document.getElementById("t-goal").textContent = DATA.goal;
+  document.getElementById("updated").textContent = "Spec Workbench · last updated " + DATA.updated + " · source of truth: docs/spec/tasks.md + docs/SPEC_TRACKER.md";
+
+  const done = DATA.tasks.filter(t=>t.status==="done").length, total = DATA.tasks.length;
+  const review = DATA.tasks.filter(t=>t.status==="review").length;
+  const pct = Math.round(done/total*100);
+  document.getElementById("kpis").innerHTML = [
+    ["完成度", pct + "%"], ["任务", done + " / " + total], ["待 review", review], ["Sessions", DATA.sessions.filter(s=>s.status==="done").length + " / " + DATA.sessions.length]
+  ].map(k=>'<div class="kpi"><div class="v">'+k[1]+'</div><div class="l">'+k[0]+'</div></div>').join("");
+
+  // sessions
+  document.getElementById("sessions").innerHTML = DATA.sessions.map(s=>{
+    return '<div class="sess"><div class="sid">'+s.id+'</div><div><div class="name">'+s.label+' <span style="color:var(--dim);font-weight:500">· '+s.owner+'</span></div><div class="note">'+s.note+'</div></div><div class="pill st-'+s.status+'">'+s.status+'</div></div>';
+  }).join("");
+
+  // dep graph
+  const g = document.getElementById("dep-graph"); g.innerHTML = "";
+  const defs = el("defs", {}, g);
+  const marker = el("marker", {id:"arr", viewBox:"0 0 10 10", refX:9, refY:5, markerWidth:7, markerHeight:7, orient:"auto-start-reverse"}, defs);
+  el("path", {d:"M 0 0 L 10 5 L 0 10 z", fill:"#3b4d66"}, marker);
+  DATA.sessions.forEach(s=>{
+    (s.deps||[]).forEach(d=>{
+      const p = SESSION_POS[d], q = SESSION_POS[s.id];
+      if(!p||!q) return;
+      el("path", {d:"M "+(p[0]+44)+" "+p[1]+" C "+(p[0]+110)+" "+p[1]+", "+(q[0]-100)+" "+q[1]+", "+(q[0]-4)+" "+q[1], fill:"none", stroke:"#33465f", "stroke-width":2, "marker-end":"url(#arr)"}, g);
+    });
+  });
+  DATA.sessions.forEach(s=>{
+    const [x,y] = SESSION_POS[s.id];
+    el("rect", {x:x-46, y:y-20, width:92, height:40, rx:10, fill:"#111b2a", stroke:STATUS_COLOR[s.status]||"#64748b", "stroke-width":2}, g);
+    txt(g, x, y-2, s.id, {anchor:"middle", size:12, weight:700, fill:"#e2e8f0"});
+    txt(g, x, y+13, (s.status||"").toUpperCase(), {anchor:"middle", size:8.5, fill:STATUS_COLOR[s.status]||"#94a3b8"});
+  });
+
+  // architecture diagram
+  const a = document.getElementById("arch-diagram"); a.innerHTML = "";
+  const boxes = [
+    ["视频 BV18BFKzDETh", 12, 26, "156.5s · mp4"],
+    ["转写 / 摘要", 12, 110, "faster-whisper 68 段"],
+    ["调研 RESEARCH", 12, 194, "Jev · PORTAL · AI Town"],
+    ["Skill 包 tier0", 190, 110, "SKILL + refs + scripts"],
+    ["3 模型评审", 368, 110, "2 轮 + 对抗"],
+    ["AgentSkillsVault", 546, 26, "manifest + sync"],
+    ["PPT / 口播 MP4", 190, 26, "pptx + EdgeTTS"],
+    ["AI 小镇 Demo HTML", 190, 194, "8 馆主 · BT × LLM"],
+    ["Workbench + 手册", 546, 194, "Product / Technical / ROLES"]
+  ];
+  boxes.forEach(b=>{
+    el("rect", {x:b[1], y:b[2]-22, width:178, height:48, rx:9, fill:"#0e1725", stroke:"#2b3d55", "stroke-width":1.5}, a);
+    txt(a, b[1]+12, b[2]-3, b[0], {size:11.5, weight:700, fill:"#e2e8f0"});
+    txt(a, b[1]+12, b[2]+13, b[3], {size:9.5, fill:"#7f93ad"});
+  });
+  const edges = [[102,26,190,26],[102,110,190,110],[102,194,190,194],[368,110,368,110],[279,110,368,110],[279,26,546,26],[368,110,546,110],[368,194,546,194],[279,194,546,194],[102,26,102,110],[102,110,102,194]];
+  [[102,50,102,88],[102,134,102,172],[190,50,190,88],[190,134,190,172],[368,50,368,88],[368,134,368,172],[279,26,546,26],[279,110,368,110],[368,110,546,110],[279,194,546,194],[102,134,190,134],[190,134,102,134]].forEach(e=>{
+    const [x1,y1,x2,y2] = e;
+  });
+  const edgeList = [
+    [102,50, 102,88], [102,134, 102,172],
+    [190,50, 190,88], [190,134, 190,172],
+    [190,26, 190,26],
+  ];
+  // simple straight connectors
+  const conns = [
+    [[102,50],[102,88]], [[102,134],[102,172]],
+    [[190,50],[190,88]], [[190,134],[190,172]],
+    [[102,26],[190,26]], [[102,110],[190,110]], [[102,194],[190,194]],
+    [[279,110],[368,110]], [[368,110],[546,110]],
+    [[279,26],[546,26]], [[279,194],[546,194]]
+  ];
+  conns.forEach(c=>{
+    el("line", {x1:c[0][0], y1:c[0][1], x2:c[1][0], y2:c[1][1], stroke:"#33465f", "stroke-width":1.6, "stroke-dasharray":"4 3"}, a);
+  });
+
+  // task table
+  let filter = "all";
+  const fdiv = document.getElementById("filters");
+  const statuses = ["all","done","review","todo","running","blocked"];
+  function drawTasks(){
+    fdiv.innerHTML = statuses.map(st=>'<button data-f="'+st+'" class="'+(st===filter?'active':'')+'">'+st+'</button>').join("");
+    fdiv.querySelectorAll("button").forEach(b=>b.onclick=()=>{ filter=b.dataset.f; drawTasks(); });
+    const rows = DATA.tasks.filter(t=>filter==="all"||t.status===filter);
+    document.getElementById("task-body").innerHTML = rows.map(t=>'<tr><td><code>'+t.id+'</code></td><td>'+t.title+'</td><td><span class="pill st-'+t.status+'">'+t.status+'</span></td><td class="ev">'+(t.evidence||"")+'</td></tr>').join("") || '<tr><td colspan="4" style="color:var(--dim)">无匹配任务</td></tr>';
+  }
+  drawTasks();
+
+  // progress bars
+  const counts = {};
+  DATA.tasks.forEach(t=>counts[t.status]=(counts[t.status]||0)+1);
+  const order = ["done","review","running","todo","blocked"];
+  const colors = {done:"#4ade80", review:"#60a5fa", running:"#fbbf24", todo:"#64748b", blocked:"#f87171"};
+  document.getElementById("progress-bars").innerHTML =
+    '<div class="barline">'+order.filter(k=>counts[k]).map(k=>'<div style="width:'+(counts[k]/total*100)+'%;background:'+colors[k]+'"></div>').join("")+'</div>' +
+    '<div style="display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--sub)">'+order.filter(k=>counts[k]).map(k=>'<span><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:'+colors[k]+';margin-right:4px"></i>'+k+' '+counts[k]+'</span>').join("")+'</div>';
+
+  // history chart
+  const h = document.getElementById("history-chart"); h.innerHTML = "";
+  const maxT = Math.max(1, DATA.tasks.length);
+  const W=520,H=180, padL=34, padB=34, padT=18, padR=10;
+  const bw = (W-padL-padR)/Math.max(1,DATA.history.length);
+  [0,25,50,75,100].forEach(v=>{
+    const y = H-padB-(H-padB-padT)*(v/100);
+    el("line", {x1:padL, y1:y, x2:W-padR, y2:y, stroke:"#1e2b3d", "stroke-width":1}, h);
+    txt(h, padL-6, y+3, v+"%", {size:8.5, fill:"#64748b", anchor:"end"});
+  });
+  DATA.history.forEach((pt,i)=>{
+    const pctv = pt.done/pt.total;
+    const x = padL + i*bw + bw*0.18, y = H-padB-(H-padB-padT)*pctv;
+    const bh = H-padB-y;
+    el("rect", {x:x, y:y, width:bw*0.64, height:Math.max(2,bh), rx:4, fill:"#1d4ed8", opacity:0.85}, h);
+    txt(h, x+bw*0.32, H-padB+14, pt.at, {size:8.5, fill:"#94a3b8", anchor:"middle"});
+    txt(h, x+bw*0.32, y-5, Math.round(pctv*100)+"%", {size:9, fill:"#cbd5e1", anchor:"middle", weight:700});
+  });
+
+  // meetings
+  document.getElementById("meetings").innerHTML = (DATA.meetings||[]).map(m=>{
+    const v = m.verdict||"pending";
+    const cls = v==="pass"||v==="high" ? "done" : (v==="fail"? "blocked" : "todo");
+    return '<div class="m"><div><b>'+m.name+'</b> <code>'+(m.models||[]).join(" · ")+'</code></div><span class="pill st-'+cls+'">'+v+'</span></div>';
+  }).join("");
+
+  // blocking
+  const blk = DATA.blocking||[];
+  document.getElementById("blocking").innerHTML = blk.length ? blk.map(x=>'<li>'+x+'</li>').join("") : '<li style="color:var(--dim)">当前无阻塞问题</li>';
+}
+render();
+</script>
+</body>
+</html>

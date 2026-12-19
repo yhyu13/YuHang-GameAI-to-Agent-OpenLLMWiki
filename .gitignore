@@ -1,0 +1,11 @@
+# Large generated media (link instead of committing)
+**/reel/frames/
+**/reel/stills/
+**/reel/audio/
+**/reel/out/*.mp4
+**/reel/out/*.wav
+**/source/source.mp4
+**/__pycache__/
+*.pyc
+.DS_Store
+node_modules/

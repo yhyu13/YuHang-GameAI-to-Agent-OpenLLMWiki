@@ -1,101 +1,140 @@
 {
-  "version": 2,
-  "$comment": "规范名词词库。Agent 在抽取 entity 时必须对照此表进行别名归一，防止同义词分裂。",
+  "version": 1,
+  "$comment": "规范名词词库：新增 entity 前先对照此表归一别名，防止同义词分裂。",
   "terms": [
     {
-      "canonical": "context-rot",
-      "display": "上下文腐烂 (Context Rot)",
+      "canonical": "finite-state-machine",
+      "display": "有限状态机 (FSM)",
       "aliases": [
-        "上下文退化",
-        "Context Degradation",
-        "注意力衰减",
-        "长上下文遗忘"
+        "FSM",
+        "有限状态机",
+        "状态机"
       ],
       "category": "concept"
     },
     {
-      "canonical": "epistemic-drift",
-      "display": "认知漂移 (Epistemic Drift)",
+      "canonical": "behavior-tree",
+      "display": "行为树 (Behavior Tree)",
       "aliases": [
-        "语义漂移",
-        "概念滑移",
-        "Semantic Drift"
+        "BT",
+        "行为树",
+        "Behaviour Tree"
+      ],
+      "category": "architecture"
+    },
+    {
+      "canonical": "goal-oriented-action-planning",
+      "display": "目标导向动作规划 (GOAP)",
+      "aliases": [
+        "GOAP",
+        "Goal-Oriented Action Planning"
+      ],
+      "category": "architecture"
+    },
+    {
+      "canonical": "hierarchical-task-network",
+      "display": "分层任务网络 (HTN)",
+      "aliases": [
+        "HTN",
+        "Hierarchical Task Network"
+      ],
+      "category": "architecture"
+    },
+    {
+      "canonical": "utility-ai",
+      "display": "效用 AI (Utility AI)",
+      "aliases": [
+        "Utility AI",
+        "IAUS",
+        "无限轴效用系统"
+      ],
+      "category": "architecture"
+    },
+    {
+      "canonical": "smart-objects",
+      "display": "智能物件 (Smart Objects)",
+      "aliases": [
+        "Smart Objects",
+        "智能物件",
+        "智能对象"
+      ],
+      "category": "pattern"
+    },
+    {
+      "canonical": "smart-terrain",
+      "display": "智能地形 (Smart Terrain)",
+      "aliases": [
+        "Smart Terrain",
+        "智能地形",
+        "智能区域"
+      ],
+      "category": "pattern"
+    },
+    {
+      "canonical": "affordance",
+      "display": "可供性 (Affordance)",
+      "aliases": [
+        "Affordance",
+        "可供性",
+        "示能"
       ],
       "category": "concept"
     },
     {
-      "canonical": "retrieval-augmented-generation",
-      "display": "检索增强生成 (RAG)",
+      "canonical": "perception-system",
+      "display": "感知系统 (Perception System)",
       "aliases": [
-        "RAG",
-        "知识检索增强",
-        "向量检索增强"
+        "AI Perception",
+        "感知系统"
       ],
       "category": "architecture"
     },
     {
-      "canonical": "implicit-neural-field",
-      "display": "隐式神经辐射场 (Implicit Neural Field / NeRF)",
+      "canonical": "blackboard-architecture",
+      "display": "黑板架构 (Blackboard)",
       "aliases": [
-        "NeRF",
-        "神经辐射场",
-        "体积隐式场",
-        "Coordinate-based MLP"
+        "Blackboard",
+        "黑板架构",
+        "共享黑板"
       ],
       "category": "architecture"
     },
     {
-      "canonical": "3d-gaussian-splatting",
-      "display": "3D 高斯泼溅 (3D Gaussian Splatting / 3DGS)",
+      "canonical": "environment-query-system",
+      "display": "环境查询系统 (EQS)",
       "aliases": [
-        "3DGS",
-        "高斯泼溅",
-        "Gaussian Splatting",
-        "显式高斯椭球"
+        "EQS",
+        "Environment Query System"
       ],
       "category": "architecture"
     },
     {
-      "canonical": "hardware-rt-native-primitive",
-      "display": "硬件光追原生神经基元 (Hardware-RT Native Neural Primitive)",
+      "canonical": "ai-director",
+      "display": "AI 导演 (AI Director)",
       "aliases": [
-        "RT-GS",
-        "硬件光追高斯",
-        "BVH Ray-Gaussian",
-        "Work Graphs Splatting"
+        "AI Director",
+        "AI 导演",
+        "节奏导演"
       ],
       "category": "architecture"
     },
     {
-      "canonical": "topology-dynamic-splatting",
-      "display": "拓扑动态神经流体 (Topology-Dynamic Neural Splatting)",
+      "canonical": "storylets",
+      "display": "叙事片段 (Storylets)",
       "aliases": [
-        "物理高斯",
-        "流体高斯",
-        "MPM-GS",
-        "PhysGaussian",
-        "非刚性拓扑高斯"
+        "Storylets",
+        "QBN",
+        "Quality-based Narrative"
       ],
-      "category": "concept"
+      "category": "pattern"
     },
     {
-      "canonical": "neural-radiance-caching",
-      "display": "神经辐射缓存 (Neural Radiance Caching / NRC)",
+      "canonical": "needs-and-schedules",
+      "display": "需求与作息 (Needs & Schedules)",
       "aliases": [
-        "NRC",
-        "实时神经间接光",
-        "神经全局光照缓存",
-        "Neural GI"
-      ],
-      "category": "architecture"
-    },
-    {
-      "canonical": "world-model-neural-lod",
-      "display": "世界模型神经动态 LOD (World Model Neural LOD)",
-      "aliases": [
-        "生成式超视距LOD",
-        "World Model LOD",
-        "神经远景投射"
+        "Needs System",
+        "Schedules",
+        "需求驱动 AI"
       ],
       "category": "pattern"
     }

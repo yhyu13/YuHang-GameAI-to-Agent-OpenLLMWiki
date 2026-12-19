@@ -1,0 +1,22 @@
+{
+  "colors": {
+    "bg": "0A0F1E",
+    "panel": "121A2C",
+    "line": "2A3654",
+    "text": "EEF3FF",
+    "dim": "A9B6D3",
+    "accent": "35E0C2",
+    "cool": "7AA7FF",
+    "warn": "FF6B7A",
+    "faint": "62708F"
+  },
+  "fonts": {
+    "cjk": "Microsoft YaHei",
+    "latin": "Georgia"
+  },
+  "slide": {
+    "width": 13.333,
+    "height": 7.5,
+    "margin": 0.92
+  }
+}

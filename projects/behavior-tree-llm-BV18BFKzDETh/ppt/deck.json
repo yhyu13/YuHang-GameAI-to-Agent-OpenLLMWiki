@@ -1,0 +1,328 @@
+{
+  "title": "游戏 AI 行为树：从最小内核到 LLM/Jev 决策模型",
+  "author": "Cindy · 来自 BV18BFKzDETh",
+  "footer": "行为树 × LLM / JEV",
+  "slides": [
+    {
+      "type": "cover",
+      "kicker": "VIDEO TO DECK · 行为树与决策模型",
+      "title": "游戏 AI 行为树：从最小内核到 LLM/Jev 决策模型",
+      "subtitle": "从 TypeScript 行为树最小实现出发，再把慢规划、快判断与实时执行放进同一张架构图。",
+      "meta": "Bilibili BV18BFKzDETh · 两分三十六秒 · 每页来源回指原片时间码",
+      "source": "00:00-02:36",
+      "caveat": "原片讲行为树内核，LLM/Jev 为延伸整理"
+    },
+    {
+      "type": "statement",
+      "kicker": "原片是什么",
+      "title": "两分三十六秒，搭起一套\nTypeScript 行为树最小内核",
+      "body": "原片用 TypeScript 搭起最小行为树：三态状态、Tick 驱动、顺序器与选择器、条件与动作叶子、装饰器，最后组装出 CombatAI。它先拆清节点语义与脉冲本质，为后续接入 LLM/Jev 打地基。",
+      "stat": {
+        "value": "TS 实战",
+        "label": "BV18BFKzDETh · 两分三十六秒"
+      },
+      "source": "00:00-02:36",
+      "caveat": "时长取自项目元数据；LLM/Jev 属延伸"
+    },
+    {
+      "type": "steps",
+      "kicker": "三态反馈",
+      "title": "BTStatus：三种返回，撑起异步动作",
+      "body": "Running 把一次动作拉长到多个 Tick；Success 与 Failure 结束本次判断。",
+      "items": [
+        {
+          "tag": "A",
+          "head": "Success",
+          "detail": "逻辑终点：条件已满足，或动作已执行完成，交回上层继续判断。"
+        },
+        {
+          "tag": "B",
+          "head": "Failure",
+          "detail": "逻辑终点：条件不成立，或动作失败，交回上层走回退或选下一分支。"
+        },
+        {
+          "tag": "C",
+          "head": "Running",
+          "detail": "处理异步动作的关键：允许动作跨多个 Tick 执行，不阻塞整棵树的逻辑。"
+        }
+      ],
+      "source": "00:05-00:21",
+      "caveat": "三种状态与 Running 语义来自原片讲解"
+    },
+    {
+      "type": "statement",
+      "kicker": "唯一动力源",
+      "title": "整棵树只有一个动力源：\n每个 Tick 一次脉冲",
+      "body": "BTNode 定义抽象 Tick，逻辑判断与动作执行都封装在节点的 Tick 里。外部用 setInterval 每隔一秒触发一次心跳，整棵树由此持续更新 AI 状态与行为。",
+      "stat": {
+        "value": "Tick",
+        "label": "驱动整棵树的唯一动力源"
+      },
+      "source": "00:21-02:09",
+      "caveat": "抽象见开头，每秒心跳见片尾前"
+    },
+    {
+      "type": "compare",
+      "kicker": "组合节点",
+      "title": "Sequence 管“与”，Selector 管“或”与优先级",
+      "columns": [
+        {
+          "label": "Sequence · 顺序器",
+          "head": "逻辑与：全部走完才算过",
+          "items": [
+            "子节点按顺序依次执行",
+            "当前成功才继续下一个",
+            "遇到 Failure 立即中断",
+            "全部 Success 才返回 Success"
+          ]
+        },
+        {
+          "label": "Selector · 选择器",
+          "head": "逻辑或：命中就停",
+          "items": [
+            "按优先级逐个子节点尝试",
+            "遇 Success 或 Running 即停",
+            "向上反馈命中的结果",
+            "全部 Failure 才返回 Failure"
+          ]
+        }
+      ],
+      "body": "Sequence 适合固定步骤，Selector 适合“先试主方案，不行再走备选”；两者都只向上汇报一个 BTStatus。",
+      "source": "00:33-00:59",
+      "caveat": "与 / 或的映射来自原片组合节点讲解"
+    },
+    {
+      "type": "points",
+      "kicker": "叶子与装饰器",
+      "title": "叶子执行，装饰器改写结果",
+      "items": [
+        {
+          "head": "Condition：只做判断",
+          "detail": "接受返回布尔值的函数，映射为 Success 或 Failure，负责感知与条件检查。"
+        },
+        {
+          "head": "Action：执行并可等待",
+          "detail": "执行预设函数，按完成进度返回 Running；动作完成后交回 Success 或 Failure。"
+        },
+        {
+          "head": "RepeatForever：持续驱动",
+          "detail": "包装单个子节点，无视子节点结果并持续返回 Running，让整棵树转起来。"
+        },
+        {
+          "head": "Inverter：翻转成败",
+          "detail": "对调 Success 与 Failure，让同一个条件既可正向用，也可反向用。"
+        }
+      ],
+      "aside": {
+        "label": "共同契约",
+        "value": "BTStatus",
+        "note": "所有叶子与装饰器都返回三态，父节点只认返回值。"
+      },
+      "source": "00:59-01:25",
+      "caveat": "四种节点的职责来自原片逐项讲解"
+    },
+    {
+      "type": "steps",
+      "kicker": "实战树",
+      "title": "CombatAI：四层嵌套，把循环、顺序与选择接起来",
+      "body": "整棵树：RepeatForever(Sequence(Selector(Inverter(IsLowHealth), FindPlayer), AttackPlayer))",
+      "items": [
+        {
+          "tag": "A",
+          "head": "RepeatForever",
+          "detail": "最外层持续返回 Running，让树每个 Tick 都重跑。"
+        },
+        {
+          "tag": "B",
+          "head": "Sequence",
+          "detail": "先让选择器成功，再进入 AttackPlayer。"
+        },
+        {
+          "tag": "C",
+          "head": "Selector",
+          "detail": "查 Inverter(IsLowHealth)，失败回退 FindPlayer。"
+        },
+        {
+          "tag": "D",
+          "head": "AttackPlayer",
+          "detail": "第二阶段动作；原片用随机概率函数模拟血量不确定判定。"
+        }
+      ],
+      "source": "01:25-01:52",
+      "caveat": "树结构与节点顺序按原片转写整理"
+    },
+    {
+      "type": "quote",
+      "kicker": "原片边界",
+      "quote": "现代游戏引擎大多集成了成熟的可视化编辑器，\n但深入理解底层运作原理和脉冲驱动的本质，\n才能更从容地构建复杂稳定的电子生命。",
+      "attribution": "原片 02:09-02:26 · 收束观点",
+      "body": "原片的落点是行为树代码内核与 Tick 脉冲。LLM 生成、Jev 决策模型与分层架构属于本课件的延伸整理，需要和原片内容分开阅读。",
+      "source": "02:09-02:26",
+      "caveat": "引文来自转写稿；延伸部分单独标注来源"
+    },
+    {
+      "type": "points",
+      "kicker": "能力边界",
+      "title": "行为树很强，但有四类问题它不擅长",
+      "items": [
+        {
+          "head": "创作成本高",
+          "detail": "每个条件、动作与分支都要人写；NPC 与场景一多，维护成本迅速上升。"
+        },
+        {
+          "head": "开放世界语义弱",
+          "detail": "规则只认预先定义好的 Condition，自然语言指令与新物体难直接表达。"
+        },
+        {
+          "head": "长程规划与记忆缺位",
+          "detail": "它主要回答当前 Tick 做什么，跨场景目标拆解、记忆与反思能力有限。"
+        },
+        {
+          "head": "动态优先级与自修正",
+          "detail": "静态树难表达随局势漂移的优先级，失败后常只能走固定回退。"
+        }
+      ],
+      "aside": {
+        "label": "别丢掉的长处",
+        "value": "实时闭环",
+        "note": "确定、可检查、可打断，适合逐 Tick 重新评估。"
+      },
+      "source": "00:00-02:36",
+      "caveat": "短板是对照实时执行与开放世界需求的分析"
+    },
+    {
+      "type": "steps",
+      "kicker": "LLM 补位",
+      "title": "让 LLM 做树的编译器与重规划器",
+      "body": "慢思考负责拆目标、写树、改树与复盘；实时执行仍交给确定性的行为树运行时。",
+      "items": [
+        {
+          "tag": "A",
+          "head": "工具目录",
+          "detail": "定义 Action / Condition 的 Schema 与白名单。"
+        },
+        {
+          "tag": "B",
+          "head": "编译成树",
+          "detail": "自然语言目标转成行为树 DSL 或 JSON，并限制节点数与树深度。"
+        },
+        {
+          "tag": "C",
+          "head": "校验再挂载",
+          "detail": "过 Schema、工具白名单与结构上限检查，通过后才热替换子树。"
+        },
+        {
+          "tag": "D",
+          "head": "运行时重规划",
+          "detail": "失败、目标变化或环境变化时生成新子树，并写入日志供反思复盘。"
+        }
+      ],
+      "source": "00:00-02:36",
+      "caveat": "参考行为树生成研究的延伸方案"
+    },
+    {
+      "type": "compare",
+      "kicker": "快路径 vs 慢路径",
+      "title": "Jev / DecisionModel：把快判断做成类型化原语",
+      "columns": [
+        {
+          "label": "快路径 · Jev 式决策",
+          "head": "Noul / Choice / Score",
+          "items": [
+            "Noul：是 / 否二选一，适合触发类判断",
+            "Choice：多候选择一，适合分支与选招",
+            "Score：给威胁、好感或招式评分",
+            "异步低频评估，不替代逐帧 Tick"
+          ]
+        },
+        {
+          "label": "慢路径 · LLM Planner",
+          "head": "理解、规划、重写",
+          "items": [
+            "拆解自然语言目标与开放世界语义",
+            "生成或重写行为树与子分支",
+            "结合记忆流做反思与复盘",
+            "触发式调用，承担推理与生成成本"
+          ]
+        }
+      ],
+      "body": "DecisionModel 把判断收进类型化枚举，减少自由文本解析失败；它仍是异步预算，不能替代每帧 Tick。",
+      "source": "00:00-02:36",
+      "caveat": "原片聚焦行为树；Jev 数据未在本项目实测"
+    },
+    {
+      "type": "points",
+      "kicker": "分层架构",
+      "title": "把感知、快判断、执行与慢规划分层",
+      "items": [
+        {
+          "head": "感知层：世界进黑板",
+          "detail": "玩家状态、血量、位置、目标与事件统一写入 Blackboard，供各层读取。"
+        },
+        {
+          "head": "快路径：规则与 DecisionModel",
+          "detail": "用 Condition、Selector、Utility 或 Noul / Choice / Score 做低延迟判断。"
+        },
+        {
+          "head": "结构层：BT Runtime",
+          "detail": "Sequence、Selector、Decorator 与 Running 管理执行顺序、等待与中断。"
+        },
+        {
+          "head": "慢路径：LLM 编译与重规划",
+          "detail": "生成 JSON 子树后先过 Schema、节点上限与工具白名单，再热替换；失败回退旧树。"
+        }
+      ],
+      "aside": {
+        "label": "上线闸门",
+        "value": "先校验",
+        "note": "Schema、白名单、节点数 / 深度上限；失败回退上一稳定树。"
+      },
+      "source": "00:00-02:36",
+      "caveat": "分层与回退策略为延伸设计，需按项目约束裁剪"
+    },
+    {
+      "type": "steps",
+      "kicker": "AI 小镇 × 道馆馆主",
+      "title": "把馆主做成可验证的行为树 demo",
+      "body": "关都风味 AI 小镇里，每位馆主共享同一套 Blackboard 与 BT Runtime，差异来自性格、馆系、目标与工具目录。",
+      "items": [
+        {
+          "tag": "A",
+          "head": "选馆主",
+          "detail": "在八个道馆馆主中选一位，查看馆系、性格、目标与当前黑板状态。"
+        },
+        {
+          "tag": "B",
+          "head": "输指令",
+          "detail": "用自然语言写目标，例如“有人挑战时优先克制，血量低时换人”。"
+        },
+        {
+          "tag": "C",
+          "head": "生成并校验",
+          "detail": "本地规则编译器按工具目录生成树 JSON；校验通过后热挂载到画布。"
+        },
+        {
+          "tag": "D",
+          "head": "Tick 与重规划",
+          "detail": "观察 Running 节点、黑板与日志；触发环境变化后重新生成子树。"
+        }
+      ],
+      "source": "00:00-02:36",
+      "caveat": "demo 为延伸实现；本地规则编译器模拟 LLM 输出"
+    },
+    {
+      "type": "closing",
+      "kicker": "行动清单",
+      "title": "先让行为树跑稳，再给它装上会思考的上下层",
+      "items": [
+        "先手写一棵三态行为树，确认 Tick 能驱动 Running 与回退。",
+        "把 Action / Condition 收进工具目录，写清 Schema 与白名单。",
+        "让 LLM 只负责生成与重规划，所有输出先校验再挂载。",
+        "把快判断留给规则与 DecisionModel，保留日志和稳定树回退。"
+      ],
+      "body": "最小闭环：用户/世界事件 → 黑板 → 快慢分层 → 校验后的行为树 → 日志与重规划。",
+      "source": "02:09-02:36",
+      "caveat": "行动顺序为课件整理，可按项目风险调整"
+    }
+  ]
+}
