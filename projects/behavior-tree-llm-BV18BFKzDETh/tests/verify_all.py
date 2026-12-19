@@ -1,6 +1,12 @@
 # -*- coding: utf-8 -*-
-"""Run the full acceptance suite for behavior-tree-llm-BV18BFKzDETh."""
-import os, subprocess, sys, pathlib, shutil, time
+"""Acceptance suite for behavior-tree-llm-BV18BFKzDETh (public-repo friendly)."""
+import json
+import os
+import pathlib
+import subprocess
+import sys
+import time
+import zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SKILL = ROOT / "skill" / "game-ai-behavior-tree-llm"
@@ -30,50 +36,72 @@ def find_pipeline():
     return None
 
 
+def check_pptx():
+    pptx = ROOT / "ppt" / "deck.pptx"
+    if not pptx.is_file():
+        print("FAIL | ppt/deck.pptx exists | missing")
+        return False
+    try:
+        with zipfile.ZipFile(pptx) as zf:
+            slides = [n for n in zf.namelist() if n.startswith("ppt/slides/slide") and n.endswith(".xml")]
+        ok = len(slides) >= 10
+        print(("PASS" if ok else "FAIL"), "| ppt/deck.pptx valid zip with >=10 slides |", len(slides))
+        return ok
+    except Exception as exc:
+        print("FAIL | ppt/deck.pptx readable zip |", exc)
+        return False
+
+
 def main():
     results = []
+    skipped = []
+
     results.append(run("skill selftest", [PY, "scripts/selftest.py"], SKILL))
     results.append(run("skill validate example_tree", [PY, "scripts/validate_bt.py", "templates/example_tree.json"], SKILL))
     results.append(run("skill compile_tree --help", [PY, "scripts/compile_tree.py", "--help"], SKILL))
-    results.append(run("skill compile_tree intent", [PY, "scripts/compile_tree.py", "--intent", "血量低于 30 先治疗，否则巡逻", "--tree-out", str(ROOT / ".score_tmp" / "compiled_tree.json"), "--audit-out", str(ROOT / ".score_tmp" / "compiled_audit.json")], SKILL))
+    tmp = ROOT / ".score_tmp"
+    tmp.mkdir(exist_ok=True)
+    results.append(run("skill compile_tree intent", [PY, "scripts/compile_tree.py", "--intent", "血量低于 30 先治疗，否则巡逻", "--tree-out", str(tmp / "compiled_tree.json"), "--audit-out", str(tmp / "compiled_audit.json")], SKILL))
 
     scorer = pathlib.Path(os.environ.get("YH_KB_SKILLS", "")) / "docs" / "skill-capacity-audit" / "score_skills.py"
     if scorer.is_file():
-        out = ROOT / ".score_tmp"
-        out.mkdir(exist_ok=True)
-        ok = run("capacity score (expect 10.0)", [PY, str(scorer), "--root", str(ROOT / "skill"), "--out", str(out), "--date", "2026-12-18"], ROOT)
+        ok = run("capacity score (expect 10.0)", [PY, str(scorer), "--root", str(ROOT / "skill"), "--out", str(tmp), "--date", "2026-12-18"], ROOT)
         results.append(ok)
-        meta = out / "2026-12-18-capacity-meta.json"
+        meta = tmp / "2026-12-18-capacity-meta.json"
         if meta.is_file():
-            import json
             m = json.load(open(meta, encoding="utf-8"))
             hi = m.get("min", 0) >= 9.0
             print(("PASS" if hi else "FAIL"), "| capacity >= 9.0 |", m.get("min"))
             results.append(hi)
     else:
-        print("SKIP | capacity score (YH_KB_SKILLS not set)")
+        skipped.append("capacity score (YH_KB_SKILLS not set)")
+        print("SKIP | capacity score (YH_KB_SKILLS not set; 2 checks skipped)")
+
+    results.append(check_pptx())
 
     frames_dir = ROOT / "reel" / "frames"
     has_frames = frames_dir.is_dir() and any(frames_dir.glob("*.png"))
     if not has_frames:
-        print("SKIP | frames gate (reel/frames pruned for public repo size; verifying final.mp4 with ffprobe instead)")
         link_note = ROOT / "reel" / "out" / "README.md"
         ok = link_note.is_file() and "BV18BFKzDETh" in link_note.read_text(encoding="utf-8")
+        print("SKIP | frames gate (reel/frames not in public repo; frames check skipped)")
         print(("PASS" if ok else "FAIL"), "| reel/out/README.md link note exists (mp4 not committed) |", link_note.name)
         results.append(ok)
+        skipped.append("frames gate (frames not included)")
     else:
         pipe = find_pipeline()
         if pipe:
             results.append(run("reel pipeline verify (mp4/ppt/narration/frames)", [PY, str(pipe), ".", "--only", "verify"], ROOT, timeout=300))
         else:
-            print("SKIP | pipeline verify (video-to-deck-reel not found)")
-            results.append((ROOT / "reel" / "out" / "final.mp4").is_file())
+            skipped.append("reel pipeline verify (video-to-deck-reel not found)")
+            print("SKIP | reel pipeline verify (video-to-deck-reel not found)")
 
     for script in ("verify_demo_lead.py", "demo_smoke.py", "verify_demo_security.py", "verify_workbench.py"):
         results.append(run(script, [PY, "-u", "tests/" + script], ROOT))
 
     passed = sum(1 for x in results if x)
-    print("SUMMARY: %d/%d checks passed" % (passed, len(results)))
+    extra = (" | skipped: " + ", ".join(skipped)) if skipped else ""
+    print("SUMMARY: %d/%d checks passed%s" % (passed, len(results), extra))
     print("VERIFY_ALL:", "PASS" if passed == len(results) else "FAIL")
     return 0 if passed == len(results) else 1
 

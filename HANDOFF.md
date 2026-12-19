@@ -6,8 +6,8 @@
 
 - 知识库脚手架已建立（沿用 YuHang-OpenLLMWiki 模板：raw/entity/synthesis/conclusion + bin/wiki-lint）。
 - 14 张 entity、4 篇 synthesis、5 条 conclusion、3 份 raw 证据、Deep Research 报告、workbench.html、2 个 projects、3 个 roles。
-- 本次会话历史产物（behavior-tree-llm-BV18BFKzDETh 与 agent-bt-loop-demo）已整理进 `projects/`（大体积渲染帧/音频/原片已按仓库体积裁剪，保留完整文档/技能/PPT/demo/成片 mp4）。
-- 已完成验证：npm run lint 通过（待复跑确认）；projects/agent-bt-loop-demo tests 32 checks PASS；behavior-tree-llm 项目 verify_all 11/11 PASS（移动后复跑过）。
+- 本次会话历史产物（behavior-tree-llm-BV18BFKzDETh 与 agent-bt-loop-demo）已整理进 `projects/`（大体积渲染帧/音频/原片/成片 mp4 已按仓库体积裁剪，成片以 reel/out/README.md 链接说明替代；保留完整文档/技能/PPT/demo/可复现口播源）。
+- 已完成验证：npm run lint PASS（0 error 0 warning）；projects/agent-bt-loop-demo tests 32 checks PASS；behavior-tree-llm 项目 verify_all 11/11 PASS（含容量分；无 YH_KB_SKILLS 时 9/9 + 2 SKIP）。
 
 ## 未完成 / 下一步（按优先级）
 

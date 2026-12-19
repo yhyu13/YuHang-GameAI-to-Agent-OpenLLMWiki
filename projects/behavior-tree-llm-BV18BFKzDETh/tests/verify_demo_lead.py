@@ -4,7 +4,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DEMO = (ROOT / "demo" / "index.html").resolve().as_uri()
-SHOTS = ROOT / "docs" / "screenshots"
+SHOTS = ROOT / ".artifacts"
 SHOTS.mkdir(parents=True, exist_ok=True)
 RESULTS = []
 

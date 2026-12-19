@@ -123,7 +123,7 @@
 - Opponents and Worlds: Narrative Review of Game AI from FSM to BT and Utility Systems — Zenodo 22177856
 - GDC 2005: Handling Complexity in the Halo 2 AI — Damian Isla — gamedeveloper.com
 - F.E.A.R. GDC 2006: Three States and a Plan — Jeff Orkin
-- Unlimited Axis Utility System and Hierarchical State Machines — Dave Mark / Taylor & Francis
+- Infinite Axis Utility System (IAUS) and Hierarchical State Machines — Dave Mark / Taylor & Francis
 - Artificial Intelligence in The Sims — INRIA slides (smart objects)
 - SEAL - Simple Entity Annotation Language; annotated environments
 - UE Behavior Tree Quick Start / EQS Quick Start / AIPerception — Epic 官方文档

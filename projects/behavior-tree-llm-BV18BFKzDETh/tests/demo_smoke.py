@@ -13,7 +13,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 HTML = ROOT / "demo" / "index.html"
-SHOTS = ROOT / "docs" / "screenshots"
+SHOTS = ROOT / ".artifacts"
 DESKTOP_SHOT = SHOTS / "demo-desktop.png"
 MOBILE_SHOT = SHOTS / "demo-mobile.png"
 

@@ -59,7 +59,7 @@ npm run lint
 # agent-bt-loop-demo 验收（32 checks）
 python projects/agent-bt-loop-demo/tests/test_demo.py
 
-# 前一项目总验收（11/11，需要 Playwright 与视频流水线）
+# 前一项目总验收（skill/compile/PPT/demo/工作台；含容量分需 YH_KB_SKILLS）
 python projects/behavior-tree-llm-BV18BFKzDETh/tests/verify_all.py
 ```
 
@@ -84,7 +84,7 @@ YuHang-GameAI-to-Agent-OpenLLMWiki/
 
 - 外部来源为 2026-12-17 / 2026-12-19 的搜索引擎摘要 + 少量官方文档/论文页面摘要；未逐页抓取全文，已在 `raw/documents/2026-12-19-traditional-game-ai-sources.md` 标注检索级别。需要更强核验时应补全文抓取与引用页码。
 - 能力矩阵来自 3 个 demo + 文献判断（high-inference），不是大规模受控 benchmark；下一轮应做纯 ReAct vs BT 骨架的量化对照（见报告「开放问题」）。
-- `projects/behavior-tree-llm-BV18BFKzDETh` 为控制仓库体积，未提交 10GB 渲染帧目录、分段音频与原片 mp4；保留完整 docs、skill、ppt、demo、workbench、tests、reel 脚本/时间轴与成片 mp4。
+- `projects/behavior-tree-llm-BV18BFKzDETh` 为控制仓库体积，未提交 10GB 渲染帧目录、分段音频、原片 mp4 与成片 mp4（成片链接说明见 projects/behavior-tree-llm-BV18BFKzDETh/reel/out/README.md）；保留完整 docs、skill、ppt、demo、workbench、tests 与 reel 可复现源（口播稿/时间轴/画布页面）。
 
 ## 许可证
 

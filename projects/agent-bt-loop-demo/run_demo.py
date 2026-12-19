@@ -86,7 +86,11 @@ def main(verbose: bool = True) -> int:
     out = ROOT / "out"
     out.mkdir(exist_ok=True)
     report = out / "trace-report.html"
-    report.write_text(build_html(math_rep, game_rep, interrupt_res, rollback_res), encoding="utf-8")
+    html_text = build_html(math_rep, game_rep, interrupt_res, rollback_res)
+    root_variants = [str(ROOT), str(ROOT).replace(chr(92), chr(92) * 2), str(ROOT).replace(chr(92), '/')]
+    for rv in sorted(root_variants, key=len, reverse=True):
+        html_text = html_text.replace(rv, '.')
+    report.write_text(html_text, encoding="utf-8")
     print("== ALL DEMOS DONE ==")
     print("trace report:", report)
     return 0

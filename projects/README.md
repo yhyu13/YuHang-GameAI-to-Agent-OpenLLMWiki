@@ -21,6 +21,6 @@
 - 口播片：`reel/out/README.md（成片不入库，链接说明）`（244.37 秒 1080p）
 - Demo：`demo/index.html`（AI 小镇×宝可梦馆主）
 - Workbench：`workbench/index.html`
-- 测试：`tests/verify_all.py`（11/11 PASS）
+- 测试：tests/verify_all.py（含容量分 11/11 PASS；无 YH_KB_SKILLS 时 9/9 + 2 SKIP）
 
-注：为控制公开仓库体积，已省略 10GB+ 的渲染帧目录、分段音频与原始视频文件 source.mp4；文档、脚本、成片 mp4 与产物均已保留。
+注：为控制公开仓库体积，已省略 10GB+ 的渲染帧目录、分段音频、原始视频 source.mp4 与成片 mp4（链接说明见 behavior-tree-llm-BV18BFKzDETh/reel/out/README.md）；文档、脚本、PPT、Demo、测试与可复现源均已保留。

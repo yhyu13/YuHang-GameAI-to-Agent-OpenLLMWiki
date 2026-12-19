@@ -9,3 +9,7 @@
 *.pyc
 .DS_Store
 node_modules/
+.score_tmp/
+.artifacts/
+**/.artifacts/
+**/.score_tmp/
