@@ -1,0 +1,33 @@
+{
+  "collapse-color-groups": false,
+  "colorGroups": [
+    {
+      "query": "path:entity",
+      "color": {
+        "a": 1,
+        "rgb": 4901047
+      }
+    },
+    {
+      "query": "path:synthesis",
+      "color": {
+        "a": 1,
+        "rgb": 2981363
+      }
+    },
+    {
+      "query": "path:conclusion",
+      "color": {
+        "a": 1,
+        "rgb": 15024443
+      }
+    },
+    {
+      "query": "path:raw",
+      "color": {
+        "a": 1,
+        "rgb": 10046685
+      }
+    }
+  ]
+}

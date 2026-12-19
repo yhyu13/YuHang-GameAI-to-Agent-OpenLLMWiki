@@ -1,0 +1,197 @@
+{
+  "schema": "wiki-visualize/architecture/v1",
+  "derived": true,
+  "do_not_edit": true,
+  "generator": "skills/wiki-visualize/scripts/generate-architecture.mjs",
+  "generator_version": "1.0.0",
+  "generated_at": "2026-12-18T05:02:28.515Z",
+  "source_hash": "sha256:861047a5640fa17557339c28d6c97c5b5d5746386ff9889e09d65b07a68d618d",
+  "counts": {
+    "entities": 9,
+    "syntheses": 3,
+    "conclusions": 5,
+    "raw_files": 5,
+    "raw_documents": 5
+  },
+  "entities": [
+    {
+      "id": "entity/3d-gaussian-splatting",
+      "name": "3d-gaussian-splatting",
+      "title": "3D 高斯泼溅 (3D Gaussian Splatting)",
+      "category": "architecture",
+      "status": "solid"
+    },
+    {
+      "id": "entity/context-rot",
+      "name": "context-rot",
+      "title": "上下文腐烂 (Context Rot)",
+      "category": "concept",
+      "status": "solid"
+    },
+    {
+      "id": "entity/epistemic-drift",
+      "name": "epistemic-drift",
+      "title": "认知漂移 (Epistemic Drift)",
+      "category": "concept",
+      "status": "solid"
+    },
+    {
+      "id": "entity/hardware-rt-native-primitive",
+      "name": "hardware-rt-native-primitive",
+      "title": "硬件光追原生神经基元 (Hardware-RT Native Primitive)",
+      "category": "architecture",
+      "status": "provisional"
+    },
+    {
+      "id": "entity/implicit-neural-field",
+      "name": "implicit-neural-field",
+      "title": "隐式神经辐射场 (Implicit Neural Field)",
+      "category": "architecture",
+      "status": "solid"
+    },
+    {
+      "id": "entity/neural-radiance-caching",
+      "name": "neural-radiance-caching",
+      "title": "神经辐射缓存 (Neural Radiance Caching)",
+      "category": "architecture",
+      "status": "solid"
+    },
+    {
+      "id": "entity/retrieval-augmented-generation",
+      "name": "retrieval-augmented-generation",
+      "title": "检索增强生成 (Retrieval-Augmented Generation)",
+      "category": "architecture",
+      "status": "solid"
+    },
+    {
+      "id": "entity/topology-dynamic-splatting",
+      "name": "topology-dynamic-splatting",
+      "title": "拓扑动态神经流体 (Topology-Dynamic Neural Splatting)",
+      "category": "concept",
+      "status": "provisional"
+    },
+    {
+      "id": "entity/world-model-neural-lod",
+      "name": "world-model-neural-lod",
+      "title": "世界模型神经动态 LOD (World Model Neural LOD)",
+      "category": "pattern",
+      "status": "provisional"
+    }
+  ],
+  "syntheses": [
+    {
+      "id": "synthesis/long-context-epistemology",
+      "name": "long-context-epistemology",
+      "topic": "超长上下文处理中的认识论张力：直塞上下文 vs 外置 RAG 检索",
+      "status": "solid",
+      "entities": [
+        "entity/context-rot",
+        "entity/epistemic-drift",
+        "entity/retrieval-augmented-generation"
+      ]
+    },
+    {
+      "id": "synthesis/neural-physics-and-relighting",
+      "name": "neural-physics-and-relighting",
+      "topic": "动态物理连续性与真实全局重光照的工业化闭环",
+      "status": "solid",
+      "entities": [
+        "entity/3d-gaussian-splatting",
+        "entity/topology-dynamic-splatting",
+        "entity/neural-radiance-caching",
+        "entity/world-model-neural-lod"
+      ]
+    },
+    {
+      "id": "synthesis/neural-primitive-hardware-evolution",
+      "name": "neural-primitive-hardware-evolution",
+      "topic": "基元表征与 GPU 硬件架构的不可逆合流：从隐式射线步进到硬件光追原生图元",
+      "status": "solid",
+      "entities": [
+        "entity/implicit-neural-field",
+        "entity/3d-gaussian-splatting",
+        "entity/hardware-rt-native-primitive",
+        "entity/neural-radiance-caching"
+      ]
+    }
+  ],
+  "conclusions": [
+    {
+      "id": "conclusion/2027-hardware-rt-native-gaussians",
+      "name": "2027-hardware-rt-native-gaussians",
+      "title": "2027 年主流 GPU 将推出光追核心原生求交神经椭球图元，彻底终结纯软件高斯基数排序",
+      "claim": "2027 年主流 GPU 将推出光追核心原生求交神经椭球图元，彻底终结纯软件高斯基数排序",
+      "status": "solid",
+      "confidence": "high-inference",
+      "related_entities": [
+        "entity/hardware-rt-native-primitive",
+        "entity/3d-gaussian-splatting"
+      ],
+      "evidence_sources": [
+        "raw/documents/neural-rendering-state-2024-2026.md",
+        "raw/documents/walk-forward-backtest-report.md"
+      ]
+    },
+    {
+      "id": "conclusion/2027-microsecond-neural-gi-caching",
+      "name": "2027-microsecond-neural-gi-caching",
+      "title": "2027 年神经高斯将彻底剥离高阶球谐颜色，转向微秒级神经辐射缓存实现动态 PBR 漫反射",
+      "claim": "2027 年神经高斯将彻底剥离高阶球谐颜色，转向微秒级神经辐射缓存实现动态 PBR 漫反射",
+      "status": "solid",
+      "confidence": "high-inference",
+      "related_entities": [
+        "entity/neural-radiance-caching",
+        "entity/hardware-rt-native-primitive"
+      ],
+      "evidence_sources": [
+        "raw/documents/neural-rendering-state-2024-2026.md",
+        "raw/documents/walk-forward-backtest-report.md"
+      ]
+    },
+    {
+      "id": "conclusion/2027-topology-dynamic-neural-fluids",
+      "name": "2027-topology-dynamic-neural-fluids",
+      "title": "2027 年商业游戏引擎将落地物质点法与高斯生命周期动态分裂绑定的实时流体物理方案",
+      "claim": "2027 年商业游戏引擎将落地物质点法与高斯生命周期动态分裂绑定的实时流体物理方案",
+      "status": "solid",
+      "confidence": "high-inference",
+      "related_entities": [
+        "entity/topology-dynamic-splatting",
+        "entity/3d-gaussian-splatting"
+      ],
+      "evidence_sources": [
+        "raw/documents/neural-rendering-state-2024-2026.md"
+      ]
+    },
+    {
+      "id": "conclusion/2027-world-model-streaming-lod",
+      "name": "2027-world-model-streaming-lod",
+      "title": "2027 年开放世界游戏引擎将普遍引入端侧轻量视频世界模型作为超视距无缝神经动态 LOD",
+      "claim": "2027 年开放世界游戏引擎将普遍引入端侧轻量视频世界模型作为超视距无缝神经动态 LOD",
+      "status": "solid",
+      "confidence": "high-inference",
+      "related_entities": [
+        "entity/world-model-neural-lod",
+        "entity/hardware-rt-native-primitive"
+      ],
+      "evidence_sources": [
+        "raw/documents/neural-rendering-state-2024-2026.md"
+      ]
+    },
+    {
+      "id": "conclusion/attention-decay-in-long-context",
+      "name": "attention-decay-in-long-context",
+      "title": "长上下文不能完全替代 RAG，直塞文档会导致注意力熵增与事实召回衰减",
+      "claim": "长上下文不能完全替代 RAG，直塞文档会导致注意力熵增与事实召回衰减",
+      "status": "solid",
+      "confidence": "high-inference",
+      "related_entities": [
+        "entity/context-rot",
+        "entity/epistemic-drift"
+      ],
+      "evidence_sources": [
+        "raw/sessions/2026-12-11-rag-vs-finetuning.md"
+      ]
+    }
+  ]
+}

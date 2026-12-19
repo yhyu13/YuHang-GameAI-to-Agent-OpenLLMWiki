@@ -1,0 +1,12 @@
+# OpenLLM-Wiki 忽略规则
+.git/
+.obsidian/workspace*
+.obsidian/cache/
+node_modules/
+*.tmp
+*.log
+*.bak
+*id_rsa*
+*.pem
+*.env
+*.key

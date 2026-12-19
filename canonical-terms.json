@@ -1,0 +1,103 @@
+{
+  "version": 2,
+  "$comment": "规范名词词库。Agent 在抽取 entity 时必须对照此表进行别名归一，防止同义词分裂。",
+  "terms": [
+    {
+      "canonical": "context-rot",
+      "display": "上下文腐烂 (Context Rot)",
+      "aliases": [
+        "上下文退化",
+        "Context Degradation",
+        "注意力衰减",
+        "长上下文遗忘"
+      ],
+      "category": "concept"
+    },
+    {
+      "canonical": "epistemic-drift",
+      "display": "认知漂移 (Epistemic Drift)",
+      "aliases": [
+        "语义漂移",
+        "概念滑移",
+        "Semantic Drift"
+      ],
+      "category": "concept"
+    },
+    {
+      "canonical": "retrieval-augmented-generation",
+      "display": "检索增强生成 (RAG)",
+      "aliases": [
+        "RAG",
+        "知识检索增强",
+        "向量检索增强"
+      ],
+      "category": "architecture"
+    },
+    {
+      "canonical": "implicit-neural-field",
+      "display": "隐式神经辐射场 (Implicit Neural Field / NeRF)",
+      "aliases": [
+        "NeRF",
+        "神经辐射场",
+        "体积隐式场",
+        "Coordinate-based MLP"
+      ],
+      "category": "architecture"
+    },
+    {
+      "canonical": "3d-gaussian-splatting",
+      "display": "3D 高斯泼溅 (3D Gaussian Splatting / 3DGS)",
+      "aliases": [
+        "3DGS",
+        "高斯泼溅",
+        "Gaussian Splatting",
+        "显式高斯椭球"
+      ],
+      "category": "architecture"
+    },
+    {
+      "canonical": "hardware-rt-native-primitive",
+      "display": "硬件光追原生神经基元 (Hardware-RT Native Neural Primitive)",
+      "aliases": [
+        "RT-GS",
+        "硬件光追高斯",
+        "BVH Ray-Gaussian",
+        "Work Graphs Splatting"
+      ],
+      "category": "architecture"
+    },
+    {
+      "canonical": "topology-dynamic-splatting",
+      "display": "拓扑动态神经流体 (Topology-Dynamic Neural Splatting)",
+      "aliases": [
+        "物理高斯",
+        "流体高斯",
+        "MPM-GS",
+        "PhysGaussian",
+        "非刚性拓扑高斯"
+      ],
+      "category": "concept"
+    },
+    {
+      "canonical": "neural-radiance-caching",
+      "display": "神经辐射缓存 (Neural Radiance Caching / NRC)",
+      "aliases": [
+        "NRC",
+        "实时神经间接光",
+        "神经全局光照缓存",
+        "Neural GI"
+      ],
+      "category": "architecture"
+    },
+    {
+      "canonical": "world-model-neural-lod",
+      "display": "世界模型神经动态 LOD (World Model Neural LOD)",
+      "aliases": [
+        "生成式超视距LOD",
+        "World Model LOD",
+        "神经远景投射"
+      ],
+      "category": "pattern"
+    }
+  ]
+}
