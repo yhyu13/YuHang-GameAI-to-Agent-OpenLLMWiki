@@ -1,0 +1,2208 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="传统游戏 AI → LLM Agent：14 项技术的选型、Agent 封装与测试矩阵，含交互问卷、场景适配与已验证示例。">
+<title>Game AI → Agent · 技术分配与测试矩阵</title>
+<style>
+:root {
+  --bg: #0f172a;
+  --bg-deep: #0b1220;
+  --panel: rgba(27, 35, 54, 0.86);
+  --panel-solid: #1b2336;
+  --panel-2: #151e31;
+  --panel-3: #0e1728;
+  --line: #334155;
+  --line-strong: #475569;
+  --ink: #f8fafc;
+  --sub: #cbd5e1;
+  --muted: #94a3b8;
+  --accent: #22c55e;
+  --accent-ink: #07130c;
+  --accent-soft: rgba(34, 197, 94, 0.13);
+  --accent-line: rgba(34, 197, 94, 0.45);
+  --cyan: #38bdf8;
+  --cyan-soft: rgba(56, 189, 248, 0.12);
+  --amber: #f59e0b;
+  --amber-soft: rgba(245, 158, 11, 0.13);
+  --danger: #ef4444;
+  --danger-soft: rgba(239, 68, 68, 0.13);
+  --violet: #a78bfa;
+  --violet-soft: rgba(167, 139, 250, 0.13);
+  --radius: 14px;
+  --radius-sm: 10px;
+  --mono: "Cascadia Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --sans: "Segoe UI", "Microsoft YaHei", "PingFang SC", system-ui, -apple-system, sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: radial-gradient(1100px 620px at 10% -10%, rgba(34, 197, 94, 0.11), transparent 58%),
+              radial-gradient(900px 500px at 95% 4%, rgba(56, 189, 248, 0.10), transparent 55%),
+              var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  line-height: 1.58;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background-image: linear-gradient(rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: linear-gradient(to bottom, rgba(0,0,0,.8), transparent 78%);
+}
+a { color: var(--cyan); text-decoration: none; }
+a:hover { text-decoration: underline; }
+code, kbd, pre { font-family: var(--mono); }
+button, input, textarea, select { font: inherit; }
+button { color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+.skip-link {
+  position: absolute; left: -9999px; top: 8px; z-index: 200;
+  background: var(--accent); color: var(--accent-ink); padding: 8px 12px; border-radius: 8px; font-weight: 700;
+}
+.skip-link:focus { left: 12px; }
+.wrap { width: 100%; max-width: 1360px; margin: 0 auto; padding: 0 22px; }
+.shell { width: 100%; max-width: 1360px; margin: 0 auto; padding: 0 22px 60px; }
+.mono { font-family: var(--mono); }
+.muted { color: var(--muted); }
+.eyebrow, .kicker {
+  font-family: var(--mono); font-size: 11px; letter-spacing: .13em; text-transform: uppercase; color: var(--accent);
+}
+.eyebrow { display: inline-flex; align-items: center; gap: 8px; }
+.eyebrow .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px rgba(34,197,94,.14); }
+.hero { padding: 38px 0 20px; }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(320px, .65fr); gap: 34px; align-items: start; margin-top: 16px; }
+h1 { margin: 0 0 14px; font-size: clamp(2rem, 4.5vw, 3.4rem); line-height: 1.08; letter-spacing: -0.035em; font-weight: 700; }
+h1 .hl { color: #86efac; }
+.lede { margin: 0; max-width: 740px; color: var(--sub); font-size: 16px; line-height: 1.7; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+.hero-side { display: grid; gap: 12px; }
+.callout {
+  border: 1px solid var(--line-strong); border-radius: var(--radius); padding: 14px 15px;
+  background: linear-gradient(145deg, rgba(27,35,54,.92), rgba(14,23,40,.78));
+  box-shadow: 0 16px 40px rgba(0,0,0,.2);
+}
+.callout .label { font-family: var(--mono); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--cyan); }
+.callout p { margin: 7px 0 0; font-size: 13px; color: var(--sub); overflow-wrap: anywhere; }
+.callout code { color: #bae6fd; font-size: 11.5px; }
+.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.stat {
+  border: 1px solid var(--line); border-radius: 12px; padding: 11px 12px;
+  background: rgba(21, 30, 49, .76);
+}
+.stat .v { font-family: var(--mono); font-size: 23px; line-height: 1.1; font-weight: 700; font-variant-numeric: tabular-nums; }
+.stat .l { margin-top: 3px; font-size: 11.5px; color: var(--muted); }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 38px; padding: 8px 13px; border-radius: 10px; border: 1px solid var(--line-strong);
+  background: rgba(15, 23, 42, .58); color: var(--ink); font-size: 13px; font-weight: 650; cursor: pointer;
+  transition: transform .16s ease, border-color .16s ease, background .16s ease, color .16s ease;
+}
+.btn:hover { border-color: var(--cyan); background: var(--cyan-soft); text-decoration: none; }
+.btn:active { transform: translateY(1px); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn.primary:hover { background: #4ade80; border-color: #4ade80; }
+.btn.ghost { background: transparent; }
+.btn.small { min-height: 32px; padding: 6px 10px; font-size: 12px; }
+.btn[aria-pressed="true"], .btn.is-on { border-color: var(--accent); background: var(--accent-soft); color: #dcfce7; }
+.tabs {
+  position: sticky; top: 0; z-index: 30; display: flex; flex-wrap: wrap; gap: 6px;
+  margin: 6px 0 0; padding: 6px; border: 1px solid var(--line); border-radius: 16px;
+  background: rgba(15, 23, 42, .86); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, .26);
+}
+.tab {
+  border: 1px solid transparent; background: transparent; color: var(--sub);
+  padding: 9px 14px; border-radius: 10px; cursor: pointer; font-size: 13px; font-weight: 650;
+  display: inline-flex; align-items: center; gap: 8px; transition: background .16s ease, color .16s ease, border-color .16s ease;
+}
+.tab .num { font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
+.tab:hover { background: rgba(56, 189, 248, .08); color: var(--ink); }
+.tab.is-active { background: var(--accent-soft); color: #dcfce7; border-color: var(--accent-line); }
+.tab.is-active .num { color: #86efac; }
+.panel { display: none; padding-top: 20px; }
+.panel.is-active { display: block; animation: panelIn .2s ease-out; }
+@keyframes panelIn { from { opacity: .2; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.section-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 18px; flex-wrap: wrap; margin: 6px 0 16px; }
+.section-head h2 { margin: 4px 0 6px; font-size: clamp(1.35rem, 2.4vw, 1.9rem); line-height: 1.2; letter-spacing: -0.02em; }
+.section-head p { margin: 0; color: var(--muted); font-size: 13.5px; max-width: 770px; }
+.section-sub { margin-top: 26px; }
+.section-sub h3 { margin: 0 0 4px; font-size: 17px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.section-sub .subnote { margin: 0 0 12px; color: var(--muted); font-size: 13px; }
+.card, .question-card, .result-card, .detail-card {
+  background: linear-gradient(155deg, rgba(27, 35, 54, .92), rgba(15, 24, 42, .88));
+  border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, .16);
+}
+.warning-box { border: 1px solid rgba(245,158,11,.38); background: rgba(245,158,11,.08); color: #fde68a; border-radius: 12px; padding: 10px 12px; font-size: 12.5px; }
+.tag {
+  display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 999px;
+  border: 1px solid var(--line-strong); color: var(--sub); font-size: 10.5px; line-height: 1.45; white-space: nowrap;
+  font-family: var(--mono);
+}
+.tag.green { color: #bbf7d0; border-color: var(--accent-line); background: var(--accent-soft); }
+.tag.cyan { color: #bae6fd; border-color: rgba(56,189,248,.4); background: var(--cyan-soft); }
+.tag.amber { color: #fde68a; border-color: rgba(245,158,11,.4); background: var(--amber-soft); }
+.tag.red { color: #fecaca; border-color: rgba(239,68,68,.4); background: var(--danger-soft); }
+.tag.violet { color: #ddd6fe; border-color: rgba(167,139,250,.4); background: var(--violet-soft); }
+.workspace { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(340px, .8fr); gap: 18px; align-items: start; }
+.q-column { display: grid; gap: 12px; min-width: 0; }
+.question-card { padding: 15px 16px 16px; }
+.q-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.q-title { margin: 0; font-size: 15px; line-height: 1.35; }
+.q-num { font-family: var(--mono); font-size: 11px; color: var(--accent); margin-right: 7px; }
+.q-hint { margin: 4px 0 10px; color: var(--muted); font-size: 12.5px; }
+.q-type { font-family: var(--mono); font-size: 10px; letter-spacing: .06em; color: var(--muted); text-transform: uppercase; }
+.choice-grid { display: flex; flex-wrap: wrap; gap: 7px; }
+.choice {
+  display: inline-flex; align-items: center; gap: 7px; min-height: 34px; padding: 6px 10px;
+  border: 1px solid var(--line); border-radius: 9px; background: rgba(15, 23, 42, .55);
+  color: var(--sub); font-size: 12.5px; cursor: pointer; user-select: none; transition: border-color .15s ease, background .15s ease, color .15s ease;
+}
+.choice:hover { border-color: var(--line-strong); color: var(--ink); }
+.choice input { accent-color: var(--accent); width: 15px; height: 15px; margin: 0; flex: 0 0 auto; }
+.choice.is-checked, .choice:has(input:checked) { border-color: var(--accent-line); background: var(--accent-soft); color: #ecfdf5; }
+.custom-wrap { margin-top: 10px; display: grid; gap: 5px; }
+.custom-label { color: var(--muted); font-size: 11.5px; }
+.custom-input {
+  width: 100%; min-height: 38px; padding: 8px 10px; border-radius: 9px;
+  border: 1px solid var(--line); background: rgba(8, 13, 25, .78); color: var(--ink); font-size: 12.5px;
+}
+.custom-input::placeholder { color: #7b8ba3; }
+.custom-input:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 2px rgba(34,197,94,.15); }
+.preset-bar { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+.preset-label { color: var(--muted); font-size: 12px; margin-right: 2px; }
+.result-column { min-width: 0; position: sticky; top: 74px; max-height: calc(100vh - 90px); overflow: auto; padding: 2px 3px 8px 2px; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+.result-card { padding: 15px 16px; margin-bottom: 12px; }
+.result-card h3 { margin: 0 0 3px; font-size: 14px; color: var(--sub); letter-spacing: .01em; }
+.result-card .small { font-size: 11.5px; color: var(--muted); }
+.fit-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: 7px; }
+.fit-score { font-family: var(--mono); font-size: 36px; line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; }
+.fit-score span { color: var(--muted); font-size: 14px; font-weight: 500; }
+.fit-verdict { margin: 7px 0 9px; font-size: 14px; font-weight: 700; color: #dcfce7; }
+.fit-verdict.is-warn { color: #fde68a; }
+.fit-verdict.is-bad { color: #fecaca; }
+.meter { height: 8px; background: #0b1322; border-radius: 99px; overflow: hidden; border: 1px solid rgba(71,85,105,.55); }
+.meter-fill { height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, #22c55e, #38bdf8); transition: width .25s ease; }
+.breakdown { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 9px; }
+.rec-list { display: grid; gap: 8px; margin-top: 9px; }
+.rec-item {
+  width: 100%; text-align: left; border: 1px solid var(--line); border-radius: 11px; background: rgba(15,23,42,.5);
+  padding: 9px 10px; cursor: pointer; display: grid; gap: 5px; transition: border-color .15s ease, background .15s ease;
+}
+.rec-item:hover { border-color: var(--cyan); background: rgba(56,189,248,.07); }
+.rec-top { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+.rec-name { font-size: 13px; font-weight: 700; color: var(--ink); }
+.rec-score { font-family: var(--mono); font-size: 11.5px; color: var(--accent); }
+.rec-why { font-size: 11.5px; color: var(--muted); line-height: 1.45; }
+.rec-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+.rec-mini-bar { height: 4px; border-radius: 99px; background: #0b1322; overflow: hidden; }
+.rec-mini-bar > i { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
+.empty-state { border: 1px dashed var(--line-strong); border-radius: 11px; padding: 12px; color: var(--muted); font-size: 12.5px; }
+.test-plan { display: grid; gap: 7px; margin-top: 8px; }
+.test-item { border-left: 2px solid var(--accent-line); padding: 6px 0 6px 9px; }
+.test-item .tid { font-family: var(--mono); font-size: 10.5px; color: var(--accent); }
+.test-item .tcheck { font-size: 12.5px; color: var(--ink); }
+.test-item .texpect { font-size: 11.5px; color: var(--muted); }
+.result-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+details.manifest-details { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 9px; }
+details.manifest-details summary { cursor: pointer; color: var(--sub); font-size: 12px; }
+.manifest-pre { margin: 8px 0 0; padding: 10px; border: 1px solid var(--line); border-radius: 9px; background: #08101c; color: #d7e7f7; font-size: 11px; line-height: 1.5; max-height: 220px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+.repo-callout { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(240px, .7fr); gap: 12px; margin-bottom: 16px; }
+.repo-callout .card { padding: 13px 15px; }
+.repo-callout h3 { margin: 0 0 5px; font-size: 14px; }
+.repo-callout p { margin: 0; font-size: 12.5px; color: var(--muted); }
+.path-list { display: grid; gap: 5px; margin-top: 7px; }
+.path-list code { display: block; padding: 5px 7px; border: 1px solid var(--line); border-radius: 7px; background: rgba(8,13,25,.62); color: #bae6fd; font-size: 11px; overflow-wrap: anywhere; }
+.filter-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: center; margin-bottom: 10px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  border: 1px solid var(--line); background: transparent; color: var(--sub); border-radius: 999px;
+  padding: 5px 10px; font-size: 11.5px; cursor: pointer; min-height: 30px;
+}
+.chip:hover { border-color: var(--cyan); color: var(--ink); }
+.chip.is-active { border-color: var(--accent-line); background: var(--accent-soft); color: #dcfce7; }
+.search-box { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 12px; }
+.search-box input {
+  width: min(250px, 100%); min-height: 34px; padding: 6px 9px; border: 1px solid var(--line);
+  border-radius: 8px; background: rgba(8,13,25,.72); color: var(--ink); font-size: 12.5px;
+}
+.search-box input::placeholder { color: #7b8ba3; }
+.table-card { background: rgba(15, 24, 42, .7); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.table-meta { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 9px 12px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 11.5px; }
+.table-scroll { width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.table-scroll:focus-visible { outline-offset: -2px; }
+.scroll-hint { display: none; padding: 5px 12px 0; color: var(--muted); font-size: 11px; }
+.matrix-table, .scenario-table { width: 100%; border-collapse: collapse; font-size: 12px; line-height: 1.52; }
+.matrix-table { min-width: 1030px; }
+.scenario-table { min-width: 760px; }
+.matrix-table th, .matrix-table td, .scenario-table th, .scenario-table td {
+  padding: 9px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid rgba(51,65,85,.7);
+}
+.matrix-table th, .scenario-table th {
+  background: #131d30; color: var(--muted); font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; font-weight: 650; white-space: nowrap;
+}
+.matrix-table tbody tr { cursor: pointer; transition: background .15s ease; }
+.matrix-table tbody tr:hover { background: rgba(56,189,248,.065); }
+.matrix-table tbody tr.is-selected { background: rgba(34,197,94,.1); box-shadow: inset 3px 0 0 var(--accent); }
+.matrix-table tbody tr:focus-visible { outline-offset: -3px; }
+.matrix-table tbody tr:last-child td, .scenario-table tbody tr:last-child td { border-bottom: 0; }
+.tech-cell { min-width: 148px; }
+.tech-cell strong { display: block; font-size: 12.5px; color: var(--ink); }
+.tech-cell span { display: block; margin-top: 2px; font-family: var(--mono); font-size: 10px; color: var(--muted); }
+.cell-strong { color: var(--ink); }
+.cell-muted { color: var(--muted); }
+.cell-tests { font-family: var(--mono); font-size: 10.5px; color: #c7d2fe; }
+.fit-badge { display: inline-flex; align-items: center; gap: 5px; font-family: var(--mono); font-size: 11px; color: #dcfce7; }
+.fit-badge .bar { width: 42px; height: 6px; border-radius: 99px; background: #0b1322; overflow: hidden; }
+.fit-badge .bar i { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
+.detail-card { margin-top: 14px; padding: 16px; }
+.detail-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.detail-head h3 { margin: 0 0 3px; font-size: 19px; }
+.detail-sub { color: var(--muted); font-size: 12px; }
+.detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 13px; }
+.detail-block { min-width: 0; }
+.detail-block h4 { margin: 0 0 5px; color: var(--cyan); font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; font-family: var(--mono); }
+.detail-block p { margin: 0; color: var(--sub); font-size: 12.5px; }
+.detail-list { margin: 0; padding-left: 17px; color: var(--sub); font-size: 12.5px; }
+.detail-list li { margin: 3px 0; }
+.probe-list { display: grid; gap: 7px; margin-top: 6px; }
+.probe { border-left: 2px solid var(--accent-line); padding: 5px 8px; background: rgba(8,13,25,.42); border-radius: 0 8px 8px 0; }
+.probe .pid { font-family: var(--mono); font-size: 10.5px; color: var(--accent); }
+.probe .pin { font-size: 12px; color: var(--ink); }
+.probe .pexp { font-size: 11.5px; color: var(--muted); }
+.evidence-list { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+.evidence-list code { background: rgba(8,13,25,.62); border: 1px solid var(--line); border-radius: 6px; padding: 3px 6px; color: #bae6fd; font-size: 10.5px; overflow-wrap: anywhere; }
+.carrier-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-top: 12px; }
+.carrier-card { padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: rgba(21,30,49,.72); }
+.carrier-card h4 { margin: 0 0 4px; font-size: 13px; }
+.carrier-card p { margin: 0; font-size: 11.5px; color: var(--muted); }
+.gate-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+.gate-card { padding: 13px 14px; border: 1px solid var(--line); border-radius: 12px; background: rgba(21,30,49,.75); }
+.gate-card .gnum { font-family: var(--mono); font-size: 10.5px; color: var(--accent); }
+.gate-card h3 { margin: 4px 0 4px; font-size: 14px; }
+.gate-card p { margin: 0; color: var(--muted); font-size: 12px; }
+.replay-card { margin-top: 16px; padding: 16px; }
+.replay-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.replay-head h3 { margin: 4px 0 4px; font-size: 19px; }
+.replay-head p { margin: 0; color: var(--muted); font-size: 12.5px; max-width: 700px; }
+.replay-controls { display: flex; flex-wrap: wrap; gap: 7px; }
+.replay-tabs { display: flex; flex-wrap: wrap; gap: 7px; margin: 13px 0 12px; }
+.replay-tab { border: 1px solid var(--line); background: rgba(15,23,42,.55); color: var(--sub); border-radius: 10px; padding: 8px 11px; cursor: pointer; text-align: left; min-height: 36px; }
+.replay-tab strong { display: block; font-size: 12.5px; color: var(--ink); }
+.replay-tab span { font-size: 10.5px; color: var(--muted); }
+.replay-tab.is-active { border-color: var(--accent-line); background: var(--accent-soft); }
+.replay-stage { display: grid; gap: 10px; border: 1px solid var(--line); border-radius: 12px; padding: 13px; background: rgba(8,13,25,.48); }
+.replay-top { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: center; }
+.replay-step-label { font-family: var(--mono); font-size: 11px; color: var(--accent); }
+.replay-summary { display: flex; flex-wrap: wrap; gap: 6px; }
+.replay-progress { height: 6px; border-radius: 99px; background: #0b1322; overflow: hidden; }
+.replay-progress i { display: block; height: 100%; background: linear-gradient(90deg, #22c55e, #38bdf8); border-radius: 99px; transition: width .2s ease; }
+.replay-title { font-size: 16px; font-weight: 700; margin: 0; }
+.replay-desc { margin: 4px 0 0; color: var(--sub); font-size: 12.5px; }
+.event-list { display: grid; gap: 5px; margin-top: 4px; }
+.event-row { display: flex; gap: 8px; align-items: baseline; padding: 5px 7px; border-radius: 7px; background: rgba(15,23,42,.6); border: 1px solid rgba(51,65,85,.65); }
+.event-tick { font-family: var(--mono); font-size: 10px; color: var(--cyan); white-space: nowrap; }
+.event-text { font-family: var(--mono); font-size: 11px; color: #d7e7f7; overflow-wrap: anywhere; }
+.expect-box { border: 1px solid var(--accent-line); background: var(--accent-soft); border-radius: 9px; padding: 8px 10px; font-size: 12.5px; color: #dcfce7; }
+.expect-box strong { font-family: var(--mono); font-size: 10.5px; color: var(--accent); display: block; margin-bottom: 2px; letter-spacing: .04em; }
+.replay-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 2px; }
+.replay-dot { border: 1px solid var(--line); border-radius: 8px; padding: 6px 7px; background: transparent; color: var(--muted); font-size: 10.5px; text-align: left; cursor: pointer; }
+.replay-dot.is-active { border-color: var(--accent-line); background: var(--accent-soft); color: #dcfce7; }
+.replay-dot.is-done { border-color: rgba(56,189,248,.45); color: #bae6fd; }
+.command-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin-top: 14px; }
+.command-card { border: 1px solid var(--line); border-radius: 12px; padding: 12px; background: rgba(21,30,49,.72); min-width: 0; }
+.command-card h3 { margin: 0 0 5px; font-size: 13px; }
+.command-card pre { margin: 0; padding: 8px 9px; border-radius: 8px; border: 1px solid var(--line); background: #08101c; color: #d7e7f7; font-size: 11px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.command-card .cmd-copy { margin-top: 7px; }
+.pipeline { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; margin-top: 14px; }
+.pipe-step { padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: rgba(15,23,42,.5); font-size: 12px; color: var(--sub); }
+.pipe-step b { display: block; color: var(--cyan); font-family: var(--mono); font-size: 10.5px; margin-bottom: 3px; }
+.prompt-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 14px; align-items: start; }
+.prompt-card { padding: 15px 16px; min-width: 0; overflow-wrap: anywhere; }
+.prompt-card h3 { margin: 0 0 8px; font-size: 16px; }
+.prompt-card h4 { margin: 13px 0 4px; color: var(--cyan); font-family: var(--mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
+.prompt-card p, .prompt-card li { font-size: 12.5px; color: var(--sub); }
+.prompt-card ul { margin: 4px 0 0; padding-left: 18px; }
+.prompt-card li { margin: 3px 0; }
+.prompt-block { margin: 7px 0 0; padding: 10px; border: 1px solid var(--line); border-radius: 9px; background: #08101c; color: #d7e7f7; font-family: var(--mono); font-size: 11px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+.map-table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 12px; }
+.map-table th, .map-table td { padding: 7px 6px; border-bottom: 1px solid rgba(51,65,85,.7); text-align: left; vertical-align: top; overflow-wrap: anywhere; word-break: break-word; }
+.map-table th:first-child, .map-table td:first-child { width: 38%; }
+.map-table th { color: var(--muted); font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: .05em; }
+.map-table tr:last-child td { border-bottom: 0; }
+.accept-list { display: grid; gap: 7px; margin-top: 8px; }
+.accept-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 12px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px; background: rgba(8,13,25,.42); font-size: 12.5px; color: var(--sub); }
+.accept-row span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.accept-status { font-family: var(--mono); font-size: 10.5px; color: #fde68a; white-space: normal; overflow-wrap: anywhere; }
+.accept-status.is-pass { color: #86efac; }
+.footer { padding: 26px 0 0; color: var(--muted); font-size: 11.5px; }
+.footer .wrap { border-top: 1px solid var(--line); padding-top: 15px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+.toast {
+  position: fixed; left: 50%; bottom: 20px; transform: translate(-50%, 14px); opacity: 0; pointer-events: none;
+  background: #e2f7e9; color: #07130c; border: 1px solid #86efac; border-radius: 10px; padding: 8px 13px;
+  font-size: 12.5px; font-weight: 650; z-index: 100; transition: opacity .18s ease, transform .18s ease; max-width: calc(100vw - 28px);
+}
+.toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+@media (max-width: 1100px) {
+  .workspace { grid-template-columns: 1fr; }
+  .result-column { position: static; max-height: none; overflow: visible; padding: 0; }
+  .hero-grid { grid-template-columns: 1fr; gap: 20px; }
+  .prompt-grid { grid-template-columns: 1fr; }
+  .repo-callout { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  .wrap, .shell { padding-left: 14px; padding-right: 14px; }
+  .hero { padding-top: 24px; }
+  .hero-side .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .stat { padding: 8px; }
+  .stat .v { font-size: 18px; }
+  .stat .l { font-size: 10px; }
+  .tabs { border-radius: 12px; }
+  .tab { flex: 1 1 42%; justify-content: center; padding: 8px 9px; font-size: 12px; }
+  .section-head h2 { font-size: 1.42rem; }
+  .detail-grid { grid-template-columns: 1fr; }
+  .replay-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pipeline { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .scroll-hint { display: block; }
+  .choice { width: 100%; }
+  .choice-grid { display: grid; grid-template-columns: 1fr; }
+}
+@media (max-width: 420px) {
+  .wrap, .shell { padding-left: 11px; padding-right: 11px; }
+  .hero-side .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .btn { padding: 7px 10px; font-size: 12px; }
+  .question-card, .result-card, .detail-card, .replay-card, .prompt-card { padding: 12px; }
+  .pipeline { grid-template-columns: 1fr; }
+  .search-box { width: 100%; }
+  .search-box input { width: 100%; flex: 1; }
+  .replay-controls .btn { flex: 1 1 42%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主内容</a>
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span> OPENLLMWIKI · FIELD MANUAL · GAME AI → AGENT</div>
+    <div class="hero-grid">
+      <div>
+        <h1>传统游戏 AI → Agent<br><span class="hl">技术分配与测试矩阵</span></h1>
+        <p class="lede">不是每件事都值得上行为树。先判断任务结构，再决定用哪种技术、把它封装成 Skill、Plugin、Runtime 还是 Tool Contract，最后用一套可复现的闸门验收。</p>
+        <div class="hero-actions">
+          <button type="button" class="btn primary" data-goto="picker">开始选型 →</button>
+          <button type="button" class="btn ghost" data-goto="matrix">看 14 项技术矩阵</button>
+          <button type="button" class="btn ghost" data-goto="tests">看已验证示例</button>
+        </div>
+      </div>
+      <div class="hero-side">
+        <div class="callout">
+          <span class="label">Matrix is already in the repo</span>
+          <p>行为树适配矩阵在 <a href="../projects/agent-bt-loop-demo/CAPABILITY_MATRIX.md"><code>projects/agent-bt-loop-demo/CAPABILITY_MATRIX.md</code></a>；本页把同一逻辑扩展到 <strong>14 项技术</strong>，并让测试与 Agent 直接读取。</p>
+        </div>
+        <div class="stats" aria-label="概览数据">
+          <div class="stat"><div class="v">14</div><div class="l">技术矩阵</div></div>
+          <div class="stat"><div class="v">13</div><div class="l">BT 场景适配</div></div>
+          <div class="stat"><div class="v">32</div><div class="l">已验证断言</div></div>
+          <div class="stat"><div class="v">3</div><div class="l">Trace 示例</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="shell">
+  <nav class="tabs" role="tablist" aria-label="工作台视图">
+    <button type="button" class="tab is-active" id="tab-picker" role="tab" aria-selected="true" aria-controls="panel-picker" data-tab="picker"><span class="num">01</span>选型工作台</button>
+    <button type="button" class="tab" id="tab-matrix" role="tab" aria-selected="false" aria-controls="panel-matrix" data-tab="matrix"><span class="num">02</span>全技术矩阵</button>
+    <button type="button" class="tab" id="tab-tests" role="tab" aria-selected="false" aria-controls="panel-tests" data-tab="tests"><span class="num">03</span>测试与示例</button>
+    <button type="button" class="tab" id="tab-prompt" role="tab" aria-selected="false" aria-controls="panel-prompt" data-tab="prompt"><span class="num">04</span>Prompt Pro 改写</button>
+  </nav>
+
+  <section id="panel-picker" class="panel is-active" role="tabpanel" aria-labelledby="tab-picker">
+    <div class="section-head">
+      <div>
+        <div class="kicker">01 / FIT &amp; ALLOCATE</div>
+        <h2>先回答任务长什么样，再决定技术栈</h2>
+        <p>选一项或多项，或者直接在每题下方填写你自己的回答。右侧会实时给出行为树适配分、推荐技术、Agent 封装载体与测试计划。</p>
+      </div>
+      <div class="preset-bar" id="preset-bar" aria-label="示例预设"></div>
+    </div>
+    <div class="workspace">
+      <form id="questionnaire" class="q-column" autocomplete="off" novalidate></form>
+      <aside class="result-column" id="result-column" aria-live="polite" aria-label="实时选型结果"></aside>
+    </div>
+  </section>
+
+  <section id="panel-matrix" class="panel" role="tabpanel" aria-labelledby="tab-matrix" hidden>
+    <div class="section-head">
+      <div>
+        <div class="kicker">02 / TECHNIQUE ALLOCATION</div>
+        <h2>14 项技术，各自放在 Agent 的哪一层？</h2>
+        <p>每项技术都给出：Agent 落点、建议封装、何时启用、何时别用、最小测试断言与证据。点击任意一行查看完整测试配方。</p>
+      </div>
+    </div>
+    <div class="repo-callout">
+      <div class="card">
+        <h3>矩阵在哪里？会不会被测试看到？</h3>
+        <p>会。仓库里已有行为树适配矩阵和研究报告；本页把它们升级成“技术 × Agent 封装 × 测试”矩阵，并使用相对路径与页面内 JSON 数据，Agent 与 Playwright 都能直接读取。</p>
+        <div class="path-list">
+          <code>projects/agent-bt-loop-demo/CAPABILITY_MATRIX.md  ← 13 场景 × 能力 × BT 适配度</code>
+          <code>reports/deep-research-game-ai-for-agents.md  ← 六条线研究、能力矩阵、选型 6 问</code>
+          <code>reports/agent-ai-technique-matrix.html  ← 本页：14 技术矩阵 + 交互问卷 + 测试配方</code>
+        </div>
+      </div>
+      <div class="card">
+        <h3>怎么读这张矩阵</h3>
+        <p><strong class="cell-strong">先选层，再选技术。</strong>同一任务可以组合：GOAP/HTN 做计划，BT 做执行，Utility/EQS 做选择，Smart Objects/Affordance 定义环境交互，Perception/Blackboard 管观察与状态，Director/Storylets/Needs 管节奏、内容与调度。</p>
+      </div>
+    </div>
+    <div class="filter-row">
+      <div class="chips" id="matrix-groups" role="group" aria-label="按类别筛选技术"></div>
+      <label class="search-box"><span>搜索</span><input id="matrix-search" type="search" placeholder="技术、用途、测试…" aria-label="搜索技术矩阵"></label>
+    </div>
+    <div class="table-card">
+      <div class="table-meta"><span id="matrix-count">14 / 14 技术</span><span>点击行查看测试配方 · 移动端可左右滑动表格</span></div>
+      <div class="scroll-hint">← 左右滑动查看完整矩阵 →</div>
+      <div class="table-scroll" tabindex="0" aria-label="14 项技术分配矩阵，可横向滚动">
+        <table class="matrix-table">
+          <thead>
+            <tr>
+              <th scope="col">技术</th>
+              <th scope="col">Agent 落点</th>
+              <th scope="col">建议封装</th>
+              <th scope="col">何时启用</th>
+              <th scope="col">何时别用</th>
+              <th scope="col">最小测试（断言）</th>
+              <th scope="col">证据</th>
+            </tr>
+          </thead>
+          <tbody id="matrix-body"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="detail-card" id="tech-detail" aria-live="polite"></div>
+
+    <div class="section-sub">
+      <h3>行为树场景适配矩阵 <span class="tag cyan">CAPABILITY_MATRIX.md</span></h3>
+      <p class="subnote">来自仓库既有矩阵：回答“行为树在什么场景像是能工作、什么场景不该用”。分数是工程判断，不是大规模 benchmark。</p>
+      <div class="table-card">
+        <div class="table-scroll" tabindex="0" aria-label="行为树场景适配矩阵，可横向滚动">
+          <table class="scenario-table">
+            <thead>
+              <tr>
+                <th scope="col">场景</th>
+                <th scope="col">BT 适配度</th>
+                <th scope="col">结论</th>
+                <th scope="col">建议组合</th>
+                <th scope="col">依据 / 边界</th>
+              </tr>
+            </thead>
+            <tbody id="scenario-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-sub">
+      <h3>Agent 封装载体 <span class="tag">Skill / Plugin / Runtime / Contract</span></h3>
+      <p class="subnote">技术不是只能写成“技能文档”。按职责拆成以下载体，Agent 才能在真实任务中调用、组合与测试。</p>
+      <div class="carrier-grid" id="carrier-grid"></div>
+    </div>
+  </section>
+
+  <section id="panel-tests" class="panel" role="tabpanel" aria-labelledby="tab-tests" hidden>
+    <div class="section-head">
+      <div>
+        <div class="kicker">03 / HOW TO TEST</div>
+        <h2>用五道闸门测试技术，而不是只问“它能跑吗”</h2>
+        <p>先用契约测试卡住输入/输出，再用场景回放与故障注入验证恢复、抢占与预算，最后看指标。下面是三个已验证 demo 的可回放断言与命令。</p>
+      </div>
+    </div>
+    <div class="gate-grid" id="gate-grid"></div>
+
+    <div class="card replay-card">
+      <div class="replay-head">
+        <div>
+          <div class="kicker">VERIFIED REPLAY</div>
+          <h3>把 demo 的测试路径一步步跑给你看</h3>
+          <p>这些步骤来自 <code>projects/agent-bt-loop-demo/tests/test_demo.py</code> 与 demo 源码；当前 demo 验收为 32 checks PASSED。用上一步/下一步查看每个断言。</p>
+        </div>
+        <div class="replay-controls" aria-label="回放控制">
+          <button type="button" class="btn small" id="replay-prev">← 上一步</button>
+          <button type="button" class="btn small primary" id="replay-play">▶ 播放</button>
+          <button type="button" class="btn small" id="replay-next">下一步 →</button>
+          <button type="button" class="btn small ghost" id="replay-reset">重置</button>
+        </div>
+      </div>
+      <div class="replay-tabs" id="replay-tabs" role="tablist" aria-label="选择示例"></div>
+      <div class="replay-stage" id="replay-stage" aria-live="polite"></div>
+    </div>
+
+    <div class="section-sub">
+      <h3>复现命令</h3>
+      <p class="subnote">在仓库根目录执行；所有输出都来自本仓库的真实测试脚本。</p>
+      <div class="command-grid" id="command-grid"></div>
+    </div>
+
+    <div class="section-sub">
+      <h3>Agent 使用一个技术的四步链路</h3>
+      <div class="pipeline">
+        <div class="pipe-step"><b>01 / SELECT</b>问卷或矩阵给出推荐技术栈与适配分。</div>
+        <div class="pipe-step"><b>02 / PACKAGE</b>落到 Skill / Plugin / Runtime / Tool Contract 等载体。</div>
+        <div class="pipe-step"><b>03 / CONTRACT</b>先把前置条件、效果、拒绝路径与保留键写成测试。</div>
+        <div class="pipe-step"><b>04 / REPLAY</b>跑场景、故障注入与指标，失败即回退旧计划或降级。</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="panel-prompt" class="panel" role="tabpanel" aria-labelledby="tab-prompt" hidden>
+    <div class="section-head">
+      <div>
+        <div class="kicker">04 / PROMPT PRO</div>
+        <h2>先改写请求，再把它做出来</h2>
+        <p>按 Prompt Pro 的结构（目标 / 验收 / 范围 / 约束 / 输出）重写你的原始请求，再把每条要求映射到本页的可验证实现。</p>
+      </div>
+    </div>
+    <div class="prompt-grid">
+      <div class="card prompt-card" id="prompt-reframed"></div>
+      <div class="card prompt-card" id="prompt-mapping"></div>
+    </div>
+    <div class="card prompt-card" id="prompt-acceptance" style="margin-top:14px"></div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <span>Game AI → Agent · OpenLLMWiki · 14 techniques / 13 scenarios / 3 verified demos</span>
+    <span>单文件离线页 · 选型评分是工程启发式，不是 benchmark · 证据见 matrix-data 与仓库 tests</span>
+  </div>
+</footer>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script type="application/json" id="matrix-data">
+{
+  "meta": {
+    "title": "Game AI → Agent · 技术分配与测试矩阵",
+    "version": "1.0.0",
+    "updated": "2026-12-20",
+    "repo": "YuHang-GameAI-to-Agent-OpenLLMWiki",
+    "techniqueCount": 14,
+    "scenarioCount": 13,
+    "demoChecks": 32,
+    "note": "选型评分是基于仓库矩阵的工程启发式，不是受控 benchmark；已验证 demo 指标来自 projects/agent-bt-loop-demo/tests/test_demo.py。"
+  },
+  "groups": [
+    {"id": "all", "label": "全部"},
+    {"id": "exec", "label": "执行与规划"},
+    {"id": "select", "label": "选择与打分"},
+    {"id": "env", "label": "环境与工具"},
+    {"id": "state", "label": "状态与观察"},
+    {"id": "gov", "label": "节奏与内容"},
+    {"id": "mine", "label": "推荐给我的"}
+  ],
+  "carriers": {
+    "skill": {"label": "Skill", "desc": "判断卡、方法步骤、测试配方与边界；供人和 Agent 读取。"},
+    "plugin": {"label": "Plugin", "desc": "封装成可调用工具/适配器，暴露事件与错误码。"},
+    "runtime": {"label": "Runtime", "desc": "确定性执行循环、状态机、黑板或行为树运行时。"},
+    "contract": {"label": "Tool Contract", "desc": "工具/对象的 schema：前置条件、效果、占用与拒绝原因。"},
+    "state": {"label": "State Adapter", "desc": "把观察、黑板和外部状态接进运行时，支持快照/恢复。"},
+    "policy": {"label": "Policy Plugin", "desc": "打分、预算、节奏或升级策略；可回放、可解释。"},
+    "content": {"label": "Content Pack", "desc": "按 quality 条件解锁的技能/案例/剧情片段包。"},
+    "scheduler": {"label": "Scheduler", "desc": "心跳、定时巡检、需求衰减与节流去重。"}
+  },
+  "questions": [
+    {
+      "id": "taskShape",
+      "type": "single",
+      "title": "任务形态",
+      "hint": "先看任务的骨架，不先看用了多少模型。",
+      "placeholder": "或填写你自己的回答，例如：每天巡检 6 个服务，失败自动重试并升级给值班人…",
+      "options": [
+        {"value": "single", "label": "单次问答 / 翻译 / 创意生成"},
+        {"value": "fixed", "label": "固定审批 / 工单 / 纯 DAG 工作流"},
+        {"value": "loop", "label": "多步骤工具 Agent Loop"},
+        {"value": "search", "label": "目标动态，需从动作/效果里组计划"},
+        {"value": "hier", "label": "多层任务分解 / 配方流程"},
+        {"value": "ops", "label": "长周期守护 / 多 Agent 运维调度"}
+      ]
+    },
+    {
+      "id": "execution",
+      "type": "multi",
+      "title": "执行特征",
+      "hint": "对应 CAPABILITY_MATRIX 的选型 6 问；决定行为树骨架得分。",
+      "placeholder": "也可写成：需要跨 tick 等异步计算，崩了要回滚，中途可被用户取消…",
+      "options": [
+        {"value": "steps", "label": "+1 步骤可提前枚举"},
+        {"value": "async", "label": "+2 跨 tick 等待异步工具（Running）"},
+        {"value": "recovery", "label": "+2 需要重试 / 降级 / 回滚"},
+        {"value": "preempt", "label": "+2 需要用户/安全事件抢占"},
+        {"value": "audit", "label": "+1 需要审计并控制 LLM 调用成本"},
+        {"value": "reuse", "label": "+1 多流程复用 + 回归测试"}
+      ]
+    },
+    {
+      "id": "openSemantics",
+      "type": "single",
+      "title": "开放语义 / LLM 介入",
+      "hint": "开放语义越高，越不要把推理写死成树节点。",
+      "placeholder": "或填写：LLM 只负责选题，执行过程要确定可审计…",
+      "options": [
+        {"value": "open_high", "label": "高：创意 / 开放研究 / 聊天，步骤随题而变"},
+        {"value": "open_mid", "label": "中：LLM 只做 plan/replan，执行层可确定"},
+        {"value": "open_low", "label": "低：确定性规则 / 实时控制，几乎不需开放推理"}
+      ]
+    },
+    {
+      "id": "stateEnv",
+      "type": "multi",
+      "title": "状态、观测与环境",
+      "hint": "决定 Perception / Blackboard / Smart Objects / Smart Terrain 是否上场。",
+      "placeholder": "例如：工具返回会过期；两个 Agent 会抢同一端口和沙箱槽位…",
+      "options": [
+        {"value": "small_states", "label": "少量互斥状态（会话/工单阶段）"},
+        {"value": "shared_state", "label": "多工具共享工作态，需要快照/回滚"},
+        {"value": "freshness", "label": "观察需要来源、时效与置信度"},
+        {"value": "env_change", "label": "环境变化会触发重评估"},
+        {"value": "dynamic_tools", "label": "工具/对象动态可用，有前置条件与效果"},
+        {"value": "leases", "label": "要抢资源槽位：端口/沙箱/文件锁/工作区"}
+      ]
+    },
+    {
+      "id": "planningSelection",
+      "type": "multi",
+      "title": "规划与选择",
+      "hint": "把 GOAP、HTN、Utility、EQS 放对位置。",
+      "placeholder": "例如：从三个可用工作区里按成本和延迟打分选一个…",
+      "options": [
+        {"value": "runtime_plan", "label": "运行时从动作库搜索计划（前置条件 + 效果）"},
+        {"value": "hier_plan", "label": "可按任务层级 / 配方拆解"},
+        {"value": "candidates", "label": "从多个位置/对象/资源候选中筛选"},
+        {"value": "scoring", "label": "按成本/延迟/风险/置信度连续打分"},
+        {"value": "routing", "label": "多模型 / 多工具路由"}
+      ]
+    },
+    {
+      "id": "governance",
+      "type": "multi",
+      "title": "治理、内容与节律",
+      "hint": "AI Director、Storylets、Needs & Schedules 的领域。",
+      "placeholder": "例如：长任务要控制预算、定时心跳、按状态解锁技能片段…",
+      "options": [
+        {"value": "budget", "label": "长时程预算 / 重试上限 / 成本治理"},
+        {"value": "escalate", "label": "需要升级用户 / 人工确认时机"},
+        {"value": "unlock", "label": "按状态解锁技能、案例或内容片段"},
+        {"value": "heartbeat", "label": "定时巡检 / heartbeat / 需求衰减"},
+        {"value": "orchestrate", "label": "多 Agent 编排 / 全局调度"}
+      ]
+    },
+    {
+      "id": "toolSurface",
+      "type": "single",
+      "title": "工具与环境规模",
+      "hint": "决定 Tool Contract / Affordance 的复杂度。",
+      "placeholder": "或填写：有一组 MCP 工具，前置条件和占用状态各不相同…",
+      "options": [
+        {"value": "single_tool", "label": "单函数 / 单工具"},
+        {"value": "few_tools", "label": "少量固定工具"},
+        {"value": "many_tools", "label": "工具/对象多，需要声明式元数据"},
+        {"value": "open_env", "label": "开放环境，元数据需自动发现或标注"}
+      ]
+    },
+    {
+      "id": "testFocus",
+      "type": "multi",
+      "title": "测试重点",
+      "hint": "只影响生成测试计划的侧重，不影响行为树得分。",
+      "placeholder": "例如：重点做故障注入与跨场景回归，记录 LLM 调用与恢复时间…",
+      "options": [
+        {"value": "contract", "label": "契约 / 白名单 / 状态迁移单测"},
+        {"value": "replay", "label": "场景回放 / Trace"},
+        {"value": "fault", "label": "故障注入：瞬时失败 / 崩溃 / 坏计划"},
+        {"value": "regression", "label": "跨场景回归矩阵"},
+        {"value": "metrics", "label": "LLM 调用 / 成本 / 延迟 / 恢复指标"}
+      ]
+    }
+  ],
+  "techniques": [
+    {
+      "id": "fsm",
+      "name": "有限状态机 (FSM / HFSM)",
+      "short": "FSM / HFSM",
+      "group": "exec",
+      "line": "六线 01 · 决策范式",
+      "layer": "会话/工单阶段 · 粗粒度状态",
+      "carriers": ["skill", "runtime"],
+      "useWhen": "少量互斥状态、事件迁移明确；如会话/工单/审批、NPC 巡逻→警戒→战斗。",
+      "avoidWhen": "行为组合爆炸、需要每 tick 抢占与模块复用；应升级 BT 或 HFSM/行为表。",
+      "probes": [
+        {"id": "FSM-T1", "input": "合法事件 e1", "expect": "仅允许的 transition 触发；进入/退出动作各执行一次"},
+        {"id": "FSM-T2", "input": "非法或重复事件 e2", "expect": "状态不变并记录拒绝原因，不产生副作用"}
+      ],
+      "combo": "可嵌在 BT 节点内：FSM 管粗粒度阶段，BT 管每 tick 执行、重试与抢占。",
+      "evidence": ["entity/finite-state-machine.md"]
+    },
+    {
+      "id": "bt",
+      "name": "行为树 (Behavior Tree)",
+      "short": "Behavior Tree",
+      "group": "exec",
+      "line": "六线 01 · 执行骨架",
+      "layer": "确定性执行骨架 · plan/replan 之间",
+      "carriers": ["runtime", "skill", "plugin"],
+      "useWhen": "步骤可枚举、跨 tick 异步、重试/回滚、抢占、审计与复用；LLM 只在 plan/replan 介入。",
+      "avoidWhen": "单次问答、开放创意、聊天；或没有 Running/抢占需求的固定 DAG。",
+      "probes": [
+        {"id": "BT-T1", "input": "未知节点/动作、超深树", "expect": "compile_tree 拒绝，旧树不被替换"},
+        {"id": "BT-T2", "input": "瞬时失败 + 后端崩溃", "expect": "Retry 接住；恢复黑板快照并重置树索引"},
+        {"id": "BT-T3", "input": "异步工具 + 高优先级中断", "expect": "Running 跨 tick；Selector 抢占并清理 scratch"}
+      ],
+      "combo": "与 Blackboard/Perception 共享状态；GOAP/HTN/LLM 只负责产出计划。",
+      "evidence": ["projects/agent-bt-loop-demo/tests/test_demo.py", "entity/behavior-tree.md"]
+    },
+    {
+      "id": "goap",
+      "name": "目标导向动作规划 (GOAP)",
+      "short": "GOAP",
+      "group": "exec",
+      "line": "六线 03 · 运行时规划",
+      "layer": "动作搜索 · 前置条件/效果",
+      "carriers": ["plugin", "skill"],
+      "useWhen": "目标/世界状态动态变化，动作库带前置条件、效果与代价，需要运行时搜索计划。",
+      "avoidWhen": "状态开放或动作难以符号化；或任务只是固定顺序。",
+      "probes": [
+        {"id": "GOAP-T1", "input": "目标已满足 / 缺少前置", "expect": "空计划或不可达诊断，不返回非法动作"},
+        {"id": "GOAP-T2", "input": "世界状态变化", "expect": "重规划得到合法序列且代价可复算"}
+      ],
+      "combo": "LLM 把开放语义翻译成目标/状态；GOAP 输出计划交给 BT 执行。",
+      "evidence": ["entity/goal-oriented-action-planning.md", "raw/documents/2026-12-19-traditional-game-ai-sources.md"]
+    },
+    {
+      "id": "htn",
+      "name": "分层任务网络 (HTN)",
+      "short": "HTN",
+      "group": "exec",
+      "line": "六线 03 · 层次分解",
+      "layer": "任务配方 · method 分解",
+      "carriers": ["skill", "plugin"],
+      "useWhen": "任务层级清晰、方法可枚举，需要设计师可控的分解空间；如部署/流程编排。",
+      "avoidWhen": "方法覆盖不全且需要自动发现新组合；复杂动态世界需回退搜索或 LLM。",
+      "probes": [
+        {"id": "HTN-T1", "input": "复合任务 / 缺失方法", "expect": "选择满足条件的 method；无解时显式失败"},
+        {"id": "HTN-T2", "input": "子任务失败", "expect": "回到上层选择替代 method 或升级"}
+      ],
+      "combo": "HTN 产计划 → BT 执行；GOAP 负责方法内部的动态搜索。",
+      "evidence": ["entity/hierarchical-task-network.md"]
+    },
+    {
+      "id": "utility",
+      "name": "效用 AI (Utility / IAUS)",
+      "short": "Utility AI",
+      "group": "select",
+      "line": "六线 04 · 连续打分",
+      "layer": "路由 / 优先级 / 候选排序",
+      "carriers": ["policy", "plugin"],
+      "useWhen": "多个候选按成本、延迟、置信度、风险等连续维度权衡；动态优先级漂移。",
+      "avoidWhen": "开放语义/创意压成一个分数；或只有二元条件、无需权衡。",
+      "probes": [
+        {"id": "UTIL-T1", "input": "固定状态 + 权重", "expect": "排序可复现，分数与曲线/权重日志一致"},
+        {"id": "UTIL-T2", "input": "某维度急剧变化", "expect": "优先级按曲线变化并解释原因"}
+      ],
+      "combo": "在 BT Selector 前做候选评分，或在 orchestrator 做工具/模型路由。",
+      "evidence": ["entity/utility-ai.md"]
+    },
+    {
+      "id": "eqs",
+      "name": "环境查询系统 (EQS)",
+      "short": "EQS",
+      "group": "select",
+      "line": "六线 04 · 候选查询",
+      "layer": "候选生成 → 过滤 → 评分",
+      "carriers": ["plugin", "skill"],
+      "useWhen": "多个位置/对象/资源候选需按距离、可用性、代价、容量筛选；选择写回状态。",
+      "avoidWhen": "没有候选空间或候选很小；长程目标分解不归 EQS。",
+      "probes": [
+        {"id": "EQS-T1", "input": "候选集含无效/占用项", "expect": "过滤非法项，只保留可用候选"},
+        {"id": "EQS-T2", "input": "评分权重变化 / 空候选", "expect": "排序可解释；无候选返回空而非随机选"}
+      ],
+      "combo": "EQS 选对象 → Smart Objects/Affordance 执行；结果写入 Blackboard。",
+      "evidence": ["entity/environment-query-system.md"]
+    },
+    {
+      "id": "smart-objects",
+      "name": "智能物件 (Smart Objects)",
+      "short": "Smart Objects",
+      "group": "env",
+      "line": "六线 05 · 环境对象",
+      "layer": "工具 / 环境对象协议",
+      "carriers": ["contract", "plugin"],
+      "useWhen": "工具/对象自带前置条件、效果、占用与动态可用性；新增对象不需改角色逻辑。",
+      "avoidWhen": "单函数、一次性调用；或所有逻辑都塞进对象导致耦合。",
+      "probes": [
+        {"id": "SO-T1", "input": "前置条件不满足 / 忙", "expect": "交互被拒绝并返回可读原因，不产生副作用"},
+        {"id": "SO-T2", "input": "调用成功", "expect": "状态/效果按声明变化；审计含对象与版本"}
+      ],
+      "combo": "与 Affordance 定义可用性、Perception 更新状态、EQS/Utility 选对象。",
+      "evidence": ["entity/smart-objects.md", "entity/affordance.md"]
+    },
+    {
+      "id": "smart-terrain",
+      "name": "智能地形 (Smart Terrain)",
+      "short": "Smart Terrain",
+      "group": "env",
+      "line": "六线 05 · 区域槽位",
+      "layer": "资源槽位 · 租约 / 锁",
+      "carriers": ["contract", "state", "plugin"],
+      "useWhen": "多 Agent 或任务需要抢工作区、端口、沙箱、文件锁、可用服务端点；有容量/占用。",
+      "avoidWhen": "唯一单目标、无并发槽位；静态标注会漂移时需刷新机制。",
+      "probes": [
+        {"id": "ST-T1", "input": "两个 Agent 申请同一槽位", "expect": "互斥/租约生效，只有一个成功"},
+        {"id": "ST-T2", "input": "超时或完成后释放", "expect": "槽位可重新分配；过期标注刷新"}
+      ],
+      "combo": "Perception 刷新环境；EQS 查询候选；AI Director 管全局调度。",
+      "evidence": ["entity/smart-terrain.md"]
+    },
+    {
+      "id": "affordance",
+      "name": "可供性 (Affordance)",
+      "short": "Affordance",
+      "group": "env",
+      "line": "六线 05 · 关系能力",
+      "layer": "对象 × 行动者能力声明",
+      "carriers": ["contract", "skill"],
+      "useWhen": "工具/环境可用性取决于权限、角色能力、状态与可感知提示；需动态过滤可用动作。",
+      "avoidWhen": "把 affordance 当万能解释；未让 Agent 感知到的能力等于不可用。",
+      "probes": [
+        {"id": "AFF-T1", "input": "状态变化导致能力失效", "expect": "可用动作列表同步移除；调用被拒"},
+        {"id": "AFF-T2", "input": "工具文档与真实能力不一致", "expect": "契约测试失败并阻断发布"}
+      ],
+      "combo": "是实现 Smart Objects 的认知/契约侧；依赖 Perception 发现与状态更新。",
+      "evidence": ["entity/affordance.md", "entity/smart-objects.md"]
+    },
+    {
+      "id": "perception",
+      "name": "感知系统 (Perception)",
+      "short": "Perception",
+      "group": "state",
+      "line": "六线 05 · 观察归一",
+      "layer": "刺激 / 观察 → 事实",
+      "carriers": ["state", "plugin"],
+      "useWhen": "工具输出、网页状态、文件变化、用户消息、测试失败需归一化为带来源/时效/置信度的 observation。",
+      "avoidWhen": "无状态单次问答；或每 tick 全量扫描高成本场景，改用事件/订阅。",
+      "probes": [
+        {"id": "PER-T1", "input": "同一事实两次不同时间/来源", "expect": "记录来源与时间；过期事实不冒充现况"},
+        {"id": "PER-T2", "input": "环境变化事件", "expect": "只更新受影响事实并触发必要重评估"}
+      ],
+      "combo": "写入 Blackboard；触发 BT 重评估或抢占；为 EQS/Utility 提供输入。",
+      "evidence": ["entity/perception-system.md"]
+    },
+    {
+      "id": "blackboard",
+      "name": "黑板架构 (Blackboard)",
+      "short": "Blackboard",
+      "group": "state",
+      "line": "六线 05 · 共享状态",
+      "layer": "结构化工作态 · 快照",
+      "carriers": ["state", "runtime"],
+      "useWhen": "多工具共享中间状态，需要审计、保留键、快照回滚与模块解耦。",
+      "avoidWhen": "把聊天记录无限堆进黑板；多 Agent 无锁并发写入需所有权/锁。",
+      "probes": [
+        {"id": "BB-T1", "input": "工具崩溃", "expect": "恢复快照；上次脏写入不残留"},
+        {"id": "BB-T2", "input": "LLM 生成树尝试覆盖保留键", "expect": "保留键写保护，非法写入被拒"}
+      ],
+      "combo": "Perception 负责采集更新；BT/规划器读状态；长期记忆另置一层。",
+      "evidence": ["entity/blackboard-architecture.md", "projects/agent-bt-loop-demo/tests/test_demo.py"]
+    },
+    {
+      "id": "director",
+      "name": "AI 导演 (AI Director)",
+      "short": "AI Director",
+      "group": "gov",
+      "line": "六线 06 · 节奏治理",
+      "layer": "全局预算 / 节奏 / 升级策略",
+      "carriers": ["policy", "plugin"],
+      "useWhen": "长时程任务需控制子任务粒度、token 预算、重试上限、用户升级时机与节奏；多 Agent 编排。",
+      "avoidWhen": "局部逐 tick 决策或简单一次性任务；调节不可回放/不可撤销。",
+      "probes": [
+        {"id": "DIR-T1", "input": "成本 / 重试触达上限", "expect": "停止或降级，并记录策略决策与可解释原因"},
+        {"id": "DIR-T2", "input": "用户改主意 / 异常升级", "expect": "按优先级抢占或升级，可回放策略日志"}
+      ],
+      "combo": "不写每个节点；与 BT/Utility/Needs 分层，管全局参数与节奏。",
+      "evidence": ["entity/ai-director.md"]
+    },
+    {
+      "id": "storylets",
+      "name": "叙事片段 (Storylets / QBN)",
+      "short": "Storylets / QBN",
+      "group": "gov",
+      "line": "六线 06 · 状态解锁内容",
+      "layer": "quality 条件 → 内容 / 技能片段",
+      "carriers": ["content", "skill"],
+      "useWhen": "按状态/质量解锁技能片段、案例、内容包；需动态组合且防重复/收束。",
+      "avoidWhen": "把自由生成当 storylet；内容片段无结束条件或无限支线。",
+      "probes": [
+        {"id": "STY-T1", "input": "quality 不满足 / 满足", "expect": "片段不出现/按条件出现；状态效果正确"},
+        {"id": "STY-T2", "input": "多次触发 / 耗尽", "expect": "防重复；最终可收束或进入结束态"}
+      ],
+      "combo": "AI Director 调节整体节奏；Blackboard 存 quality；LLM 可生成候选但需审核入库。",
+      "evidence": ["entity/storylets.md"]
+    },
+    {
+      "id": "needs-schedules",
+      "name": "需求与作息 (Needs & Schedules)",
+      "short": "Needs & Schedules",
+      "group": "gov",
+      "line": "六线 06 · 节律驱动",
+      "layer": "需求衰减 · 日程 / 心跳",
+      "carriers": ["scheduler", "skill"],
+      "useWhen": "周期巡检、heartbeat、需求衰减或作息驱动活动；定时维护/反思/健康检查。",
+      "avoidWhen": "一次性任务；定时扫全量状态导致成本高，需事件驱动/节流。",
+      "probes": [
+        {"id": "NS-T1", "input": "需求 / 计时衰减跨阈值", "expect": "按规则触发活动且不重复抖动（节流/去重）"},
+        {"id": "NS-T2", "input": "长任务持续运行", "expect": "heartbeat 有上限、可取消、不阻塞主任务"}
+      ],
+      "combo": "与 Utility 选择最紧迫需求；AI Director 管全局节奏与预算。",
+      "evidence": ["entity/needs-and-schedules.md"]
+    }
+  ],
+  "scenarios": [
+    {"id": "long-research", "name": "长任务研究 / 每日简报 agent", "btFit": 9, "verdict": "最适合", "stack": ["bt", "perception", "blackboard", "eqs", "utility", "director", "storylets"], "stackText": "BT + Perception + Blackboard + EQS/Utility + Director + Storylets", "note": "外层 BT 管步骤与恢复，内层 LLM 做摘要/判断"},
+    {"id": "code-loop", "name": "代码 / 仓库工程 loop", "btFit": 9, "verdict": "最适合", "stack": ["bt", "blackboard", "utility", "smart-objects"], "stackText": "BT + Blackboard + Utility + Smart Objects", "note": "demo 场景 B 已实证：写码→测试→重规划→交付"},
+    {"id": "browser-automation", "name": "浏览器自动化 / 比价下单 / 表单", "btFit": 9, "verdict": "最适合", "stack": ["bt", "fsm", "smart-objects", "affordance", "perception", "director"], "stackText": "BT + FSM + Smart Objects/Affordance + Perception + Director", "note": "确定步骤 + 重试 + 人工确认中断"},
+    {"id": "customer-service", "name": "客服 / 教务多轮流程", "btFit": 8.5, "verdict": "适合", "stack": ["fsm", "bt", "smart-objects", "blackboard", "director"], "stackText": "FSM/BT + Smart Objects + Blackboard + Director", "note": "合规、确定性、可审计优先"},
+    {"id": "travel-planner", "name": "旅行 / 日程规划 assistant", "btFit": 8, "verdict": "适合", "stack": ["bt", "goap", "utility", "blackboard", "director"], "stackText": "BT + GOAP/Utility + Blackboard + Director", "note": "预算/取消等 Guard 条件与抢占天然契合"},
+    {"id": "math-tutor", "name": "数学辅导 personal agent", "btFit": 6, "verdict": "混合偏适合", "stack": ["bt", "blackboard", "perception", "utility"], "stackText": "BT + Blackboard + Perception + Utility（LLM 管推理）", "note": "查公式→计算→验算→作答有增益；单次纯问答别上 BT"},
+    {"id": "open-research", "name": "开放研究 / 未知代码库大重构", "btFit": 5, "verdict": "混合", "stack": ["bt", "perception", "blackboard", "director"], "stackText": "BT 外层护栏 + Perception/Blackboard + Director", "note": "BT 只做预算/中断/验收，内层探索交给 LLM"},
+    {"id": "one-shot-html", "name": "Single HTML 一次性小游戏（无测试无交付）", "btFit": 3, "verdict": "偏不适合", "stack": [], "stackText": "直接 LLM / 普通函数", "note": "纯咨询/创意直接答；要写完+测完+交付才升级为场景 B"},
+    {"id": "creative-writing", "name": "创意写作 / 头脑风暴 / 陪伴聊天", "btFit": 1, "verdict": "不适合", "stack": [], "stackText": "直接 LLM", "note": "没有固定步骤，加树只会变僵硬"},
+    {"id": "simple-qa", "name": "单次翻译 / 事实问答 / 简单分类", "btFit": 1, "verdict": "不适合", "stack": [], "stackText": "直接 LLM / 函数", "note": "一个 LLM 调用即可，BT 是过度设计"},
+    {"id": "math-proof", "name": "纯数学证明 / 探索性建模", "btFit": 3, "verdict": "偏不适合写死步骤", "stack": ["bt"], "stackText": "BT 只包验证器 + 重试外圈", "note": "证明路径不可预测，开放推理交给 LLM"},
+    {"id": "realtime-npc", "name": "实时游戏 NPC（原片场景）", "btFit": 10, "verdict": "BT 原生最适合", "stack": ["bt", "perception", "blackboard", "eqs", "utility", "director"], "stackText": "BT + Perception + Blackboard + EQS/Utility + Director", "note": "每帧 tick + 战斗抢占；原片不含 LLM"},
+    {"id": "fixed-approval", "name": "固定审批流 / 纯 DAG 工作流", "btFit": 4, "verdict": "用工作流引擎 / DAG 更合适", "stack": ["fsm"], "stackText": "工作流/DAG + 少量 FSM 阶段", "note": "没有 Running 抢占需求时 BT 没优势"}
+  ],
+  "presets": {
+    "math": {
+      "label": "数学辅导",
+      "desc": "混合偏适合：BT 管工具流程，LLM 管开放推理",
+      "answers": {
+        "taskShape": ["loop"],
+        "execution": ["steps", "async", "recovery", "audit"],
+        "openSemantics": ["open_mid"],
+        "stateEnv": ["shared_state", "freshness", "dynamic_tools"],
+        "planningSelection": ["routing"],
+        "governance": [],
+        "toolSurface": ["few_tools"],
+        "testFocus": ["contract", "replay", "fault", "metrics"]
+      },
+      "custom": {"taskShape": "数学辅导：查公式→计算→验算，工具可能瞬时失败或崩溃。"}
+    },
+    "html": {
+      "label": "Single HTML 小游戏",
+      "desc": "最适合：写→测→失败重规划→交付的 Agent Loop",
+      "answers": {
+        "taskShape": ["loop"],
+        "execution": ["steps", "async", "recovery", "preempt", "audit", "reuse"],
+        "openSemantics": ["open_mid"],
+        "stateEnv": ["shared_state", "dynamic_tools"],
+        "planningSelection": ["scoring"],
+        "governance": ["budget"],
+        "toolSurface": ["few_tools"],
+        "testFocus": ["contract", "replay", "fault", "regression", "metrics"]
+      },
+      "custom": {"taskShape": "写一个 single HTML 贪吃蛇，有测试和交付要求；测试失败后触发重规划热替换。"}
+    },
+    "ops": {
+      "label": "长周期多 Agent 运维",
+      "desc": "BT 执行 + Director/Needs 节律 + Smart Terrain 槽位",
+      "answers": {
+        "taskShape": ["ops"],
+        "execution": ["steps", "async", "recovery", "preempt", "audit", "reuse"],
+        "openSemantics": ["open_mid"],
+        "stateEnv": ["shared_state", "freshness", "env_change", "dynamic_tools", "leases"],
+        "planningSelection": ["runtime_plan", "hier_plan", "candidates", "scoring", "routing"],
+        "governance": ["budget", "escalate", "unlock", "heartbeat", "orchestrate"],
+        "toolSurface": ["many_tools"],
+        "testFocus": ["contract", "replay", "fault", "regression", "metrics"]
+      },
+      "custom": {"taskShape": "长周期多工具运维：多 Agent 抢端口与沙箱槽位，定时巡检，控制预算和升级，按状态解锁技能片段。"}
+    },
+    "support": {
+      "label": "客服 / 教务流程",
+      "desc": "固定流程 + FSM 阶段 + 审批与升级",
+      "answers": {
+        "taskShape": ["fixed"],
+        "execution": ["steps", "recovery", "audit", "reuse"],
+        "openSemantics": ["open_low"],
+        "stateEnv": ["small_states", "shared_state"],
+        "planningSelection": [],
+        "governance": ["budget", "escalate"],
+        "toolSurface": ["few_tools"],
+        "testFocus": ["contract", "replay", "regression", "metrics"]
+      },
+      "custom": {"taskShape": "客服/教务多轮工单：审批、退课、投诉升级；确定性与合规优先，异常时升级给人工。"}
+    },
+    "creative": {
+      "label": "创意写作 /  brainstorming",
+      "desc": "直接 LLM：开放语义不该被写死成树",
+      "answers": {
+        "taskShape": ["single"],
+        "execution": [],
+        "openSemantics": ["open_high"],
+        "stateEnv": [],
+        "planningSelection": [],
+        "governance": [],
+        "toolSurface": ["single_tool"],
+        "testFocus": ["contract"]
+      },
+      "custom": {"taskShape": "创意写作/头脑风暴，步骤随题而变，不需要固定流程或多工具状态恢复。"}
+    }
+  },
+  "examples": [
+    {
+      "id": "math",
+      "short": "A · 数学辅导",
+      "title": "场景 A · 数学辅导 personal agent",
+      "desc": "查公式瞬时失败 → 计算后端崩溃回滚 → 异步 Running → 验算并作答 20%。",
+      "verified": "本场景 9 项断言 PASS · 全量 32 checks PASSED",
+      "command": "python projects/agent-bt-loop-demo/tests/test_demo.py",
+      "stack": ["bt", "blackboard", "perception", "utility"],
+      "metrics": [
+        {"label": "答案", "value": "20%"},
+        {"label": "LLM 调用", "value": "1"},
+        {"label": "回滚", "value": "1"},
+        {"label": "瞬时重试", "value": "2"}
+      ],
+      "steps": [
+        {
+          "tick": "tick 1",
+          "title": "Retry 接住两次瞬时失败",
+          "desc": "查公式工具连续失败两次，重试节点不放行；第三次成功后才进入计算。",
+          "events": [
+            {"tick": "tick 1", "text": "lookup_formula · tool_transient_error ×2 → retry_failed_attempt ×2"},
+            {"tick": "tick 1", "text": "lookup_formula · tool_ok · found formula"}
+          ],
+          "expect": "events.count('retry_failed_attempt') == 2 且 lookup 最终成功",
+          "status": "PASS · asserted"
+        },
+        {
+          "tick": "tick 1",
+          "title": "后端崩溃 → 黑板快照 + 树索引回滚",
+          "desc": "计算工具抛异常；Runtime 恢复黑板快照并重置树索引，Sequence 从查公式重新开始。",
+          "events": [
+            {"tick": "tick 1", "text": "calculate · tick_exception · calculator backend crashed mid-compute"},
+            {"tick": "tick 1", "text": "rolled_back=True · blackboard_restored=True · root_changed=False"}
+          ],
+          "expect": "rep.rollbacks == 1 且 action_calls.lookup_formula == 4（回滚后重跑）",
+          "status": "PASS · asserted"
+        },
+        {
+          "tick": "tick 2",
+          "title": "异步工具跨 tick 返回 RUNNING",
+          "desc": "查公式重跑成功，异步计算启动；当前 tick 返回 RUNNING，下一 tick 查询结果。",
+          "events": [
+            {"tick": "tick 2", "text": "lookup_formula · tool_ok"},
+            {"tick": "tick 2", "text": "calculate · tool_running · async compute started"}
+          ],
+          "expect": "'tool_running' in events（Running 跨 tick）",
+          "status": "PASS · asserted"
+        },
+        {
+          "tick": "tick 3",
+          "title": "验算通过，作答 20%",
+          "desc": "计算结果返回 20%，验算工具确认一致后才交付；LLM 只在初始 plan 调用一次。",
+          "events": [
+            {"tick": "tick 3", "text": "calculate · tool_ok · answer=20%"},
+            {"tick": "tick 3", "text": "verify_answer · tool_ok · consistent → delivered · chat"}
+          ],
+          "expect": "answer == '20%' 且 verified == True 且 llm_calls == 1",
+          "status": "PASS · asserted"
+        }
+      ]
+    },
+    {
+      "id": "html",
+      "short": "B · Single HTML 小游戏",
+      "title": "场景 B · Single HTML 小游戏开发 Loop",
+      "desc": "写文件瞬时失败重试 → v1 测试报缺元素 → LLM 重规划热替换 v2 → 测试通过交付 snake.html。",
+      "verified": "本场景 6 项断言 PASS · 全量 32 checks PASSED",
+      "command": "python projects/agent-bt-loop-demo/tests/test_demo.py",
+      "stack": ["bt", "blackboard", "utility", "smart-objects"],
+      "metrics": [
+        {"label": "LLM 调用", "value": "2"},
+        {"label": "重规划", "value": "1"},
+        {"label": "热替换", "value": "1"},
+        {"label": "断言", "value": "6"}
+      ],
+      "steps": [
+        {
+          "tick": "tick 1",
+          "title": "写文件 Retry 后生成 v1",
+          "desc": "第一次 write_game 遇到 file lock busy，Retry 后成功写入 v1；测试异步启动。",
+          "events": [
+            {"tick": "tick 1", "text": "scaffold · tool_ok → write_game · tool_transient_error · file lock busy"},
+            {"tick": "tick 1", "text": "retry_failed_attempt → write_game · tool_ok · v1(372 bytes) → run_tests · tool_running"}
+          ],
+          "expect": "v1 写入成功并进入测试 Running",
+          "status": "PASS · asserted"
+        },
+        {
+          "tick": "tick 2",
+          "title": "测试失败触发 replan",
+          "desc": "v1 缺少分数显示与重新开始按钮；测试失败触发 LLM 重规划请求。",
+          "events": [
+            {"tick": "tick 2", "text": "test_failed · missing: score display, restart button"},
+            {"tick": "tick 2", "text": "replan_requested → replan_applied · version 2"}
+          ],
+          "expect": "rep.replans == 1 且 replan_requested / replan_applied 均出现",
+          "status": "PASS · asserted"
+        },
+        {
+          "tick": "tick 3",
+          "title": "热替换 v2 并 patch",
+          "desc": "新树通过编译校验后热替换，patch_game 写出 v2 产物并重新跑测试。",
+          "events": [
+            {"tick": "tick 3", "text": "patch_game · tool_ok · v2(1710 bytes)"},
+            {"tick": "tick 3", "text": "run_tests · tool_running"}
+          ],
+          "expect": "热替换只发生一次且 v2 测试进入 Running",
+          "status": "PASS · asserted"
+        },
+        {
+          "tick": "tick 4",
+          "title": "测试 PASS，交付 snake.html",
+          "desc": "测试确认 canvas、score 与 restart 元素齐全后交付；LLM 全程调用 2 次。",
+          "events": [
+            {"tick": "tick 4", "text": "test_passed · checks: canvas, score display, restart button"},
+            {"tick": "tick 4", "text": "delivered · .\\demos\\out\\snake.html · llm_calls=2"}
+          ],
+          "expect": "artifact 存在且含 id='score'、restart、<canvas>；llm_calls == 2",
+          "status": "PASS · asserted"
+        }
+      ]
+    },
+    {
+      "id": "interrupt",
+      "short": "C · 中断抢占 + 回滚",
+      "title": "场景 C · 中断抢占 + 坏计划回滚",
+      "desc": "Selector 每 tick 重评估；用户 STOP 抢占 Running 任务；坏计划崩溃后自动回滚 last_known_good。",
+      "verified": "本场景 6 项断言 PASS · 全量 32 checks PASSED",
+      "command": "python projects/agent-bt-loop-demo/tests/test_demo.py",
+      "stack": ["bt", "blackboard", "fsm"],
+      "metrics": [
+        {"label": "抢占 tick", "value": "3"},
+        {"label": "scratch", "value": "None"},
+        {"label": "回滚", "value": "1"},
+        {"label": "恢复", "value": "True"}
+      ],
+      "steps": [
+        {
+          "tick": "tick 1–2",
+          "title": "长任务 Running，中间状态写入 scratch",
+          "desc": "long_research 每次 tick 推进进度并写 scratch；未收到中断前保持 Running。",
+          "events": [
+            {"tick": "tick 1", "text": "long_research · tool_running · progress=33 · scratch=partial draft 1"},
+            {"tick": "tick 2", "text": "long_research · tool_running · progress=66 · scratch=partial draft 2"}
+          ],
+          "expect": "长任务跨 tick Running，黑板保留中间进度",
+          "status": "PASS · observed in demo"
+        },
+        {
+          "tick": "tick 3",
+          "title": "用户 STOP 抢占，清理 scratch",
+          "desc": "第 3 tick 前设置 interrupt_requested；Selector 从 0 重评估，高优先级 interrupt 分支抢占主任务。",
+          "events": [
+            {"tick": "user", "text": "[user] sends STOP before tick 3"},
+            {"tick": "tick 3", "text": "interrupt_requested → handle_interrupt · scratch=None · interrupted=True · finished=True"}
+          ],
+          "expect": "r1['interrupted'] is True 且 r1['scratch'] is None 且 r1['ticks'] == 3",
+          "status": "PASS · asserted"
+        },
+        {
+          "tick": "hot-swap",
+          "title": "坏计划上线后崩溃 → 回滚旧树",
+          "desc": "新计划安装后 crashy 工具抛异常；Runtime 回滚到 last_known_good，清除 dirty_key 与脏进度。",
+          "events": [
+            {"tick": "hot-swap", "text": "plan v2 installed · contains crashy tool"},
+            {"tick": "tick 1", "text": "tick_exception · bad plan tool crashed → rollback last_known_good"}
+          ],
+          "expect": "r2['rolled_back_ok'] is True；dirty_key 与 good_progress 脏值被清除",
+          "status": "PASS · asserted"
+        },
+        {
+          "tick": "recovery",
+          "title": "旧树恢复并在下一 tick 完成",
+          "desc": "自动回滚后重新运行 good tree：good_work → finish，任务正常收尾且回滚计数为 1。",
+          "events": [
+            {"tick": "next tick", "text": "good_work · tool_ok → finish · good_tree_delivered · finished=True"},
+            {"tick": "summary", "text": "rollbacks=1 · recovered=True · root=good"}
+          ],
+          "expect": "r2['recovered'] is True 且 r2['rollbacks'] == 1",
+          "status": "PASS · asserted"
+        }
+      ]
+    }
+  ],
+  "gates": [
+    {"num": "G1", "title": "契约测试", "desc": "先卡住输入/输出、白名单、状态迁移与拒绝路径。例：compile_tree 拒绝未知节点/超深树；skill selftest 155/155；FSM 非法事件不迁移。", "tag": "Contract"},
+    {"num": "G2", "title": "场景回放", "desc": "用固定 Trace 回放输入→事件→状态→断言。例：test_demo.py 的 3 个场景共 32 checks PASSED。", "tag": "Replay"},
+    {"num": "G3", "title": "故障注入", "desc": "主动制造瞬时失败、后端崩溃、坏计划、用户抢占；断言回滚、恢复、抢占 tick 与 scratch 清理。", "tag": "Fault"},
+    {"num": "G4", "title": "指标与 Gate", "desc": "记录 LLM 调用、重试/回滚次数、成本/延迟、恢复时间；0 console error、移动端 0 横向溢出。", "tag": "Metrics"},
+    {"num": "G5", "title": "封装契约", "desc": "每项技术落到 Skill / Plugin / Runtime / Tool Contract / State Adapter / Policy / Scheduler，并带版本与测试配方。", "tag": "Package"}
+  ],
+  "commands": [
+    {"title": "Agent BT Loop 验收", "cmd": "python projects/agent-bt-loop-demo/tests/test_demo.py", "result": "TOTAL 32 checks PASSED"},
+    {"title": "生成 Trace 报告", "cmd": "python projects/agent-bt-loop-demo/run_demo.py", "result": "ALL DEMOS DONE → out/trace-report.html"},
+    {"title": "前一项目总验收", "cmd": "python projects/behavior-tree-llm-BV18BFKzDETh/tests/verify_all.py", "result": "12/12 PASS · 1 skip（本地含 YH_KB_SKILLS）；无该变量时 10/10 + 2 skip"},
+    {"title": "知识库契约校验", "cmd": "npm run lint", "result": "0 errors / 0 warnings"}
+  ],
+  "promptPro": {
+    "original": "把已有 Deep Research 与行为树能力矩阵扩展成：可交互的单 HTML 工作台；为每种传统游戏 AI 技术分配 Agent 使用矩阵；说明如何测试、行为树是否适配；让 Agent 可把技术封装成 skill/plugin；展示已验证示例；向用户提问并允许选择或自定义回答；使用 prompt-pro 改写并应用，使用适当 skill。",
+    "goal": "交付一个零外部依赖、离线可用的 single HTML 工作台，让用户与 Agent 能：1) 用 8 个问题或自定义输入判断行为树与 14 项技术的适配；2) 查看每项技术的 Agent 落点、封装载体、最小测试与证据；3) 查看 13 个场景的行为树适配矩阵与 3 个已验证 demo 的 Trace；4) 复制/下载 Agent manifest JSON。",
+    "acceptance": [
+      {"label": "单个离线 HTML，无外部依赖；320px / 390px / 桌面无页面横向溢出", "status": "PASS · Playwright 1440/390/320 四 tab 均 0 溢出，0 console/page error"},
+      {"label": "14 项技术矩阵 + 13 场景 BT 适配矩阵，内容与仓库 entity / CAPABILITY_MATRIX 一致", "status": "PASS · 14 技术 / 13 场景 / 内嵌 JSON 可解析"},
+      {"label": "8 题交互问卷：每题支持选项 + 自定义输入；实时输出 BT 适配分、推荐栈、测试计划", "status": "PASS · 8 题 + 8 自定义输入；5 预设与自定义中文回答均更新结果"},
+      {"label": "3 个已验证 demo 的步骤回放、指标与复现命令", "status": "PASS · 3 个示例各 4 步回放；引用 32 checks 实测"},
+      {"label": "复制 / 下载 Agent manifest JSON 可用；矩阵筛选与详情可交互", "status": "PASS · 下载 JSON 可解析；复制 toast 正常；搜索/筛选/详情可用"},
+      {"label": "Playwright：0 console/page error，tabs / 问卷 / 矩阵 / 回放 / 复现按钮通过", "status": "PASS · 34/34 浏览器断言（1440/390/320）"},
+      {"label": "UIUX design contract 静态审计通过（无硬缺口）", "status": "PASS · 0 error / 1 warning（状态色/派生面板色已记录）"}
+    ],
+    "scope": [
+      "做：reports/agent-ai-technique-matrix.html 单文件；README / reports README / CAPABILITY_MATRIX 增加指针；浏览器验收记录。",
+      "不做：不修改 raw/ 证据；不改写已有验收结论；不提交或推送；不把未运行的检查写成已验证。"
+    ],
+    "constraints": [
+      "遵循仓库 AGENTS.md：raw 只读、相对路径、不写本地绝对路径。",
+      "交互页本地运行，不发送网络请求；评分是工程启发式，不冒充 benchmark。",
+      "已验证数据与建议/设计数据明确区分；矩阵数据可被 Agent 通过 window.AGENT_MATRIX_DATA 读取。"
+    ],
+    "outputs": [
+      "reports/agent-ai-technique-matrix.html",
+      "README.md / reports/README.md / projects/agent-bt-loop-demo/CAPABILITY_MATRIX.md 的入口指针",
+      "Playwright 验收结果与 UIUX audit 结果"
+    ],
+    "mapping": [
+      {"ask": "给每种技术分配矩阵", "built": "02 全技术矩阵：14 行 × 落点/封装/启用/禁用/测试/证据；点击查看测试配方。"},
+      {"ask": "如何用这个框架测试？BT 是否适配？", "built": "01 实时 BT 适配分 + 03 五道测试闸门 + 13 场景 BT 矩阵。"},
+      {"ask": "Agent 可当作 skill / plugin 使用", "built": "每项技术标注载体 Skills/Plugin/Runtime/Tool Contract/State/Policy/Content/Scheduler；结果可导出 Manifest JSON。"},
+      {"ask": "单个 HTML + 示例 + 提问/自定义回答", "built": "04 tabs 单页；8 题问卷每题有选项与自定义输入；3 个已验证 demo 可逐步回放。"},
+      {"ask": "prompt-pro 改写并应用", "built": "本页 Prompt Pro 改写 + 映射 + 验收清单；构建前据此收敛范围。"}
+    ]
+  }
+}
+</script>
+<script>
+(function () {
+  "use strict";
+  var DATA = JSON.parse(document.getElementById("matrix-data").textContent);
+  window.AGENT_MATRIX_DATA = DATA;
+  var TECH = {};
+  DATA.techniques.forEach(function (t) { TECH[t.id] = t; });
+  var GROUP = {};
+  DATA.groups.forEach(function (g) { GROUP[g.id] = g; });
+  var CARRIERS = DATA.carriers || {};
+  var state = {
+    answers: {},
+    custom: {},
+    preset: null,
+    matrixGroup: "all",
+    matrixQuery: "",
+    selectedTech: "bt",
+    replay: { scenarioId: "math", step: 0, timer: null }
+  };
+  DATA.questions.forEach(function (q) {
+    state.answers[q.id] = q.type === "multi" ? [] : [];
+    state.custom[q.id] = "";
+  });
+  var lastAnalysis = null;
+
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function esc(value) {
+    return String(value === undefined || value === null ? "" : value).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function clamp(n, lo, hi) { return Math.max(lo, Math.min(hi, n)); }
+  function first(arr) { return (arr && arr[0]) || ""; }
+  function toast(msg) {
+    var el = $("#toast");
+    el.textContent = msg;
+    el.classList.add("is-visible");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { el.classList.remove("is-visible"); }, 2100);
+  }
+  function customText() {
+    return DATA.questions.map(function (q) { return state.custom[q.id] || ""; }).filter(Boolean).join(" ");
+  }
+  function inferCustom(text) {
+    var t = text || "";
+    function signal(re) {
+      var m = t.match(re);
+      if (!m) return false;
+      var near = t.slice(Math.max(0, m.index - 7), m.index);
+      return !/(不需要|无需|不用|没有|不会|非高频|无|not|no)\s*$/i.test(near);
+    }
+    var hints = {
+      steps: signal(/步骤|多步|工具串联|多工具|agent loop/i),
+      async: signal(/异步|跨\s*tick|async|running/i),
+      recovery: signal(/回滚|rollback|重试|retry|崩溃|恢复/i),
+      preempt: signal(/抢占|preempt|中断|取消|stop/i),
+      audit: signal(/审计|日志|成本|audit/i),
+      reuse: signal(/复用|回归|reuse|regression/i)
+    };
+    var open = "";
+    if (/创意|写作|头脑风暴|聊天|自由生成|开放|brainstorm/i.test(t)) open = "open_high";
+    else if (/plan|replan|规划|校验/i.test(t)) open = "open_mid";
+    var shape = "";
+    if (/长周期|运维|守护|多\s*agent|巡检/i.test(t)) shape = "ops";
+    else if (/审批|工单|固定流程|dag/i.test(t)) shape = "fixed";
+    else if (/单次|问答|翻译|分类|聊天/i.test(t)) shape = "single";
+    else if (/多步骤|工具|agent loop|loop/i.test(t)) shape = "loop";
+    return { btHints: hints, open: open, shape: shape };
+  }
+
+  var CUSTOM_RULES = [
+    { tech: "bt", re: /回滚|rollback|恢复|快照|崩溃|重试|retry|异步|async|running|抢占|preempt|中断|interrupt/i, add: 14, tag: "执行/恢复" },
+    { tech: "fsm", re: /状态机|状态迁移|工单|审批|会话状态|fsm/i, add: 20, tag: "状态/流程" },
+    { tech: "goap", re: /goap|动作库|目标状态|规划搜索|搜索计划/i, add: 30, tag: "动作搜索" },
+    { tech: "htn", re: /htn|任务分解|层级分解|配方|method|复合任务/i, add: 30, tag: "层次分解" },
+    { tech: "utility", re: /utility|效用|打分|评分|权重|成本|延迟|风险|置信度|路由/i, add: 20, tag: "连续打分" },
+    { tech: "eqs", re: /eqs|候选|选点|选对象|空间查询/i, add: 28, tag: "候选查询" },
+    { tech: "smart-objects", re: /smart object|智能物件|工具|插件|前置条件|占用|动态可用|mcp/i, add: 18, tag: "工具协议" },
+    { tech: "smart-terrain", re: /槽位|租约|lease|文件锁|端口|沙箱|工作区|并发|slot/i, add: 42, tag: "资源槽位" },
+    { tech: "affordance", re: /affordance|可供性|权限|能力|可感知|可用动作/i, add: 20, tag: "可供性" },
+    { tech: "perception", re: /感知|观察|过期|ttl|来源|置信度|新鲜度|perception|事件触发/i, add: 24, tag: "观察归一" },
+    { tech: "blackboard", re: /黑板|blackboard|共享状态|回滚|快照|保留键|工作态/i, add: 34, tag: "共享工作态" },
+    { tech: "director", re: /导演|director|预算|节奏|升级|人工确认|重试上限|编排|orchestrat/i, add: 36, tag: "节奏/治理" },
+    { tech: "storylets", re: /storylet|解锁|技能片段|内容片段|剧情|quality|案例库/i, add: 40, tag: "状态解锁" },
+    { tech: "needs-schedules", re: /定时|心跳|heartbeat|巡检|需求衰减|日程|schedule/i, add: 45, tag: "节律/调度" }
+  ];
+
+  function computeBtFit() {
+    var ex = new Set(state.answers.execution || []);
+    var inferred = inferCustom(customText());
+    var weights = {
+      steps: [1, "步骤可枚举"],
+      async: [2, "异步 Running"],
+      recovery: [2, "重试/回滚"],
+      preempt: [2, "抢占/中断"],
+      audit: [1, "审计/成本"],
+      reuse: [1, "复用/回归"]
+    };
+    var raw = 0;
+    var notes = [];
+    Object.keys(weights).forEach(function (k) {
+      var w = weights[k][0];
+      var label = weights[k][1];
+      if (ex.has(k)) {
+        raw += w;
+        notes.push("+" + w + " " + label);
+      } else if (inferred.btHints[k]) {
+        raw += w;
+        notes.push("+" + w + " 自定义识别：" + label);
+      }
+    });
+    var open = first(state.answers.openSemantics) || inferred.open;
+    if (open === "open_low") {
+      raw += 1;
+      notes.push("+1 低开放语义");
+    } else if (open === "open_mid") {
+      raw -= 1;
+      notes.push("-1 中等开放语义");
+    } else if (open === "open_high") {
+      raw -= 4;
+      notes.push("-4 高开放语义");
+    }
+    var shape = first(state.answers.taskShape) || inferred.shape;
+    var fixedish = shape === "fixed" && !ex.has("async") && !ex.has("preempt") && !ex.has("recovery");
+    if (shape === "single") {
+      raw -= 2;
+      notes.push("-2 单次任务");
+    }
+    if (fixedish) {
+      raw -= 3;
+      notes.push("-3 固定工作流无需执行树");
+    }
+    if (shape === "ops") {
+      raw += 1;
+      notes.push("+1 长周期运行");
+    }
+    var score = clamp(raw, 0, 10);
+    var verdict = "";
+    var tone = "good";
+    var badge = "适合";
+    if (open === "open_high") {
+      if (score <= 2) {
+        verdict = "直接 LLM / 普通函数，不要硬套行为树";
+        tone = "bad";
+        badge = "不适合";
+      } else {
+        verdict = "混合：不要让 BT 写死开放推理，只可做最外层护栏";
+        tone = "warn";
+        badge = "改混合";
+      }
+    } else if (fixedish) {
+      verdict = "固定工作流 / DAG 更合适（BT 优势不足）";
+      tone = "warn";
+      badge = "改 DAG";
+    } else if (score >= 6) {
+      verdict = "适合：BT 做确定性执行骨架，LLM 只 plan/replan";
+      tone = "good";
+      badge = "BT 骨架";
+    } else if (score >= 3) {
+      verdict = "混合：BT 做外层护栏，内层探索交给 LLM";
+      tone = "warn";
+      badge = "混合";
+    } else {
+      verdict = "直接 LLM / 普通函数 / 工作流";
+      tone = "bad";
+      badge = "不需要";
+    }
+    return { raw: raw, score: score, verdict: verdict, tone: tone, badge: badge, notes: notes, shape: shape, open: open };
+  }
+
+  function computeRecommendations(btFit) {
+    var ex = new Set(state.answers.execution || []);
+    var st = new Set(state.answers.stateEnv || []);
+    var ps = new Set(state.answers.planningSelection || []);
+    var gov = new Set(state.answers.governance || []);
+    var tool = first(state.answers.toolSurface);
+    var shape = btFit.shape;
+    var open = btFit.open;
+    var text = customText();
+    var scores = {};
+    var reasons = {};
+    DATA.techniques.forEach(function (t) { scores[t.id] = 12; reasons[t.id] = []; });
+    function add(id, pts, reason) {
+      if (!TECH[id]) return;
+      scores[id] += pts;
+      if (reason && reasons[id].indexOf(reason) < 0) reasons[id].push(reason);
+    }
+    add("bt", btFit.score * 10, btFit.score >= 6 ? "BT 骨架匹配" : btFit.score >= 3 ? "混合执行骨架" : "");
+    if (btFit.score >= 6) add("bt", 5, "可作执行骨架");
+
+    if (st.has("small_states")) add("fsm", 35, "少量互斥状态");
+    if (shape === "fixed") add("fsm", 30, "固定审批/工单流程");
+    if (ex.has("steps")) add("fsm", 5, "步骤可枚举");
+    if (ex.has("reuse")) add("fsm", 5, "复用/回归");
+    if (ex.has("preempt")) add("fsm", -8);
+    if (ex.has("async")) add("fsm", -5);
+
+    if (ps.has("runtime_plan")) add("goap", 45, "运行时动作搜索");
+    if (shape === "search") add("goap", 25, "目标动态变化");
+    if (st.has("shared_state")) add("goap", 8, "需要世界状态");
+    if (open === "open_low") add("goap", 5, "封闭状态符号");
+
+    if (ps.has("hier_plan")) add("htn", 45, "层次任务分解");
+    if (shape === "hier") add("htn", 25, "配方/方法可枚举");
+    if (ex.has("reuse")) add("htn", 8, "流程复用");
+    if (ex.has("steps")) add("htn", 5, "步骤可枚举");
+
+    if (ps.has("scoring")) add("utility", 36, "连续维度打分");
+    if (ps.has("routing")) add("utility", 26, "工具/模型路由");
+    if (ps.has("candidates")) add("utility", 8, "候选排序");
+    if (ex.has("preempt")) add("utility", 4, "动态优先级");
+    if (gov.has("budget")) add("utility", 4, "预算权衡");
+
+    if (ps.has("candidates")) add("eqs", 42, "候选位置/对象筛选");
+    if (ps.has("scoring")) add("eqs", 18, "多条件评分");
+    if (st.has("env_change")) add("eqs", 8, "环境变化");
+    if (st.has("leases")) add("eqs", 6, "可用槽位查询");
+
+    if (st.has("dynamic_tools")) add("smart-objects", 42, "动态工具/对象");
+    if (tool === "many_tools") add("smart-objects", 24, "工具多需元数据");
+    if (tool === "few_tools") add("smart-objects", 8, "少量工具契约");
+    if (ex.has("steps")) add("smart-objects", 4, "工具串联");
+    if (st.has("shared_state")) add("smart-objects", 6, "共享环境状态");
+
+    if (st.has("leases")) add("smart-terrain", 52, "槽位/租约/锁");
+    if (gov.has("orchestrate")) add("smart-terrain", 18, "多 Agent 编排");
+    if (ps.has("candidates")) add("smart-terrain", 10, "位置/资源候选");
+    if (tool === "many_tools") add("smart-terrain", 8, "多工具/环境");
+
+    if (st.has("dynamic_tools")) add("affordance", 30, "动态可用性");
+    if (st.has("freshness")) add("affordance", 15, "状态影响能力");
+    if (st.has("env_change")) add("affordance", 12, "环境变化");
+    if (tool === "open_env") add("affordance", 16, "开放环境发现");
+    if (tool === "many_tools") add("affordance", 8, "工具元数据");
+
+    if (st.has("freshness")) add("perception", 40, "来源/时效/置信度");
+    if (st.has("env_change")) add("perception", 26, "环境变化触发");
+    if (st.has("shared_state")) add("perception", 10, "更新共享状态");
+    if (tool === "open_env") add("perception", 14, "开放环境观察");
+
+    if (st.has("shared_state")) add("blackboard", 38, "共享工作态");
+    if (ex.has("recovery")) add("blackboard", 16, "快照/回滚");
+    if (ex.has("async")) add("blackboard", 10, "跨 tick 状态");
+    if (st.has("freshness")) add("blackboard", 8, "结构化 observation");
+    if (ex.has("audit")) add("blackboard", 6, "审计轨迹");
+
+    if (gov.has("budget")) add("director", 36, "预算/重试上限");
+    if (gov.has("escalate")) add("director", 24, "升级/人工确认");
+    if (gov.has("orchestrate")) add("director", 24, "全局调度");
+    if (shape === "ops") add("director", 15, "长周期运行");
+
+    if (gov.has("unlock")) add("storylets", 50, "状态解锁内容/技能");
+    if (open === "open_mid") add("storylets", 5, "可审核内容片段");
+    if (shape === "ops") add("storylets", 6, "技能片段按状态解锁");
+
+    if (gov.has("heartbeat")) add("needs-schedules", 55, "心跳/周期巡检");
+    if (shape === "ops") add("needs-schedules", 18, "长周期守护");
+    if (gov.has("orchestrate")) add("needs-schedules", 10, "调度节律");
+
+    CUSTOM_RULES.forEach(function (rule) {
+      if (rule.re.test(text)) add(rule.tech, rule.add, "自定义：" + rule.tag);
+    });
+    if (open === "open_high") {
+      DATA.techniques.forEach(function (t) { scores[t.id] -= 15; });
+    }
+    var list = DATA.techniques.map(function (t) {
+      var s = clamp(Math.round(scores[t.id]), 0, 99);
+      var why = reasons[t.id].slice(0, 2).join(" · ");
+      if (!why && s >= 45) why = "矩阵信号匹配";
+      if (!why) why = "低信号";
+      return {
+        id: t.id, name: t.short, fullName: t.name, score: s, why: why,
+        carriers: t.carriers, group: t.group, layer: t.layer
+      };
+    }).sort(function (a, b) { return b.score - a.score || a.name.localeCompare(b.name); });
+    var byId = {};
+    list.forEach(function (r) { byId[r.id] = r; });
+    var recs = list.filter(function (r) { return r.score >= 45; });
+    return { list: list, byId: byId, recs: recs };
+  }
+
+  function buildTestPlan(recs) {
+    var tests = [];
+    var ids = new Set(recs.map(function (r) { return r.id; }));
+    var focus = new Set(state.answers.testFocus || []);
+    tests.push({
+      id: "AGENT-T1", tech: "Agent packaging",
+      check: "推荐技术都有载体和最小测试断言",
+      expected: "carrier 非空；testPlan 至少 1 条；Manifest JSON 可解析",
+      priority: "P0"
+    });
+    recs.slice(0, 6).forEach(function (r) {
+      var t = TECH[r.id];
+      (t.probes || []).forEach(function (p, i) {
+        tests.push({ id: p.id, tech: t.short, check: p.input, expected: p.expect, priority: i === 0 ? "P1" : "P2" });
+      });
+    });
+    if (focus.has("fault") && ids.has("bt")) {
+      tests.push({ id: "BT-FAULT", tech: "Behavior Tree", check: "注入瞬时失败 + 后端崩溃 + 坏计划", expected: "Retry 接住；快照/树索引回滚；旧树恢复", priority: "P0" });
+    }
+    if (focus.has("regression")) {
+      tests.push({ id: "REG-01", tech: "Regression", check: "同一批输入跨 3 个场景回归", expected: "demo 32 checks 全过；关键指标不回退", priority: "P1" });
+    }
+    if (focus.has("metrics")) {
+      tests.push({ id: "MET-01", tech: "Metrics", check: "记录 LLM 调用 / 重试 / 回滚 / 延迟与成本", expected: "指标进入 Trace 且可对比基线", priority: "P1" });
+    }
+    if (!recs.length) {
+      tests.unshift({ id: "LLM-BASE", tech: "Direct LLM", check: "单次请求基线", expected: "不引入执行树开销；记录质量与成本基线", priority: "P0" });
+    }
+    var order = { P0: 0, P1: 1, P2: 2 };
+    tests.sort(function (a, b) { return order[a.priority] - order[b.priority]; });
+    return tests.slice(0, 16);
+  }
+
+  function buildManifest(bt, recs, tests) {
+    var ans = {};
+    DATA.questions.forEach(function (q) {
+      ans[q.id] = { values: state.answers[q.id] || [], custom: state.custom[q.id] || "" };
+    });
+    var summary = customText() || "未填写任务描述";
+    return {
+      schema: "agent-ai-technique-manifest/v1",
+      generatedAt: new Date().toISOString(),
+      repo: DATA.meta.repo,
+      taskSummary: summary,
+      behaviorTreeFit: {
+        score: bt.score,
+        rawScore: bt.raw,
+        verdict: bt.verdict,
+        breakdown: bt.notes
+      },
+      recommendedTechniques: recs.slice(0, 8).map(function (r) {
+        return {
+          id: r.id, name: r.name, score: r.score,
+          carriers: r.carriers.map(function (c) { return CARRIERS[c] ? CARRIERS[c].label : c; }),
+          why: r.why
+        };
+      }),
+      testPlan: tests,
+      answers: ans
+    };
+  }
+
+  function analyze() {
+    var bt = computeBtFit();
+    var rec = computeRecommendations(bt);
+    var tests = buildTestPlan(rec.recs);
+    var manifest = buildManifest(bt, rec.recs, tests);
+    lastAnalysis = { bt: bt, list: rec.list, byId: rec.byId, recs: rec.recs, tests: tests, manifest: manifest };
+    return lastAnalysis;
+  }
+
+  function renderQuestions() {
+    var form = $("#questionnaire");
+    form.innerHTML = DATA.questions.map(function (q, idx) {
+      var num = "0" + (idx + 1);
+      var type = q.type === "multi" ? "checkbox" : "radio";
+      var typeLabel = q.type === "multi" ? "multi-select" : "single-select";
+      return [
+        '<div class="question-card" data-q="' + q.id + '">',
+        '<div class="q-head"><h3 class="q-title"><span class="q-num">' + num + '</span>' + esc(q.title) + '</h3><span class="q-type">' + typeLabel + '</span></div>',
+        '<p class="q-hint">' + esc(q.hint) + '</p>',
+        '<div class="choice-grid" role="group" aria-label="' + esc(q.title) + '">',
+        q.options.map(function (o) {
+          return '<label class="choice"><input type="' + type + '" name="' + q.id + '" value="' + esc(o.value) + '"><span>' + esc(o.label) + '</span></label>';
+        }).join(""),
+        '</div>',
+        '<div class="custom-wrap"><label class="custom-label" for="custom-' + q.id + '">或填写你自己的回答</label>',
+        '<input class="custom-input" id="custom-' + q.id + '" type="text" data-custom="' + q.id + '" placeholder="' + esc(q.placeholder || "输入你自己的回答…") + '"></div>',
+        '</div>'
+      ].join("");
+    }).join("");
+    form.addEventListener("change", function (e) {
+      var input = e.target;
+      if (!input || !input.name) return;
+      var q = DATA.questions.filter(function (x) { return x.id === input.name; })[0];
+      if (!q) return;
+      if (q.type === "single") {
+        state.answers[q.id] = [input.value];
+      } else {
+        state.answers[q.id] = $$('input[name="' + q.id + '"]:checked', form).map(function (el) { return el.value; });
+      }
+      state.preset = null;
+      syncSelectedLabels();
+      updateAll();
+    });
+    form.addEventListener("input", function (e) {
+      var target = e.target;
+      if (!target || !target.dataset || !target.dataset.custom) return;
+      state.custom[target.dataset.custom] = target.value;
+      state.preset = null;
+      updateAll();
+    });
+  }
+
+  function syncSelectedLabels() {
+    $$("#questionnaire .choice").forEach(function (label) {
+      var input = label.querySelector("input");
+      label.classList.toggle("is-checked", !!(input && input.checked));
+    });
+  }
+
+  function applyPreset(id, silent) {
+    var p = DATA.presets[id];
+    if (!p) return;
+    DATA.questions.forEach(function (q) {
+      var vals = (p.answers && p.answers[q.id]) || [];
+      state.answers[q.id] = q.type === "multi" ? vals.slice() : (vals.length ? [vals[0]] : []);
+      state.custom[q.id] = (p.custom && p.custom[q.id]) || "";
+    });
+    $$("#questionnaire input").forEach(function (inp) {
+      if (inp.name) inp.checked = (state.answers[inp.name] || []).indexOf(inp.value) >= 0;
+      if (inp.dataset && inp.dataset.custom) inp.value = state.custom[inp.dataset.custom] || "";
+    });
+    state.preset = id;
+    syncSelectedLabels();
+    renderPresets();
+    updateAll();
+    if (!silent) toast("已加载示例：" + p.label);
+  }
+
+  function resetAnswers() {
+    DATA.questions.forEach(function (q) {
+      state.answers[q.id] = [];
+      state.custom[q.id] = "";
+    });
+    $$("#questionnaire input").forEach(function (inp) {
+      if (inp.name) inp.checked = false;
+      if (inp.dataset && inp.dataset.custom) inp.value = "";
+    });
+    state.preset = null;
+    syncSelectedLabels();
+    renderPresets();
+    updateAll();
+    toast("已重置问卷");
+  }
+
+  function renderPresets() {
+    var bar = $("#preset-bar");
+    var html = '<span class="preset-label">示例预设</span>';
+    Object.keys(DATA.presets).forEach(function (id) {
+      var p = DATA.presets[id];
+      html += '<button type="button" class="chip ' + (state.preset === id ? "is-active" : "") + '" data-preset="' + id + '" title="' + esc(p.desc) + '">' + esc(p.label) + '</button>';
+    });
+    bar.innerHTML = html;
+  }
+
+  function renderResult() {
+    var a = lastAnalysis;
+    var bt = a.bt;
+    var recs = a.recs;
+    var tests = a.tests;
+    var toneClass = bt.tone === "good" ? "" : bt.tone === "warn" ? "is-warn" : "is-bad";
+    var tagClass = bt.tone === "good" ? "green" : bt.tone === "warn" ? "amber" : "red";
+    var preset = state.preset && DATA.presets[state.preset] ? DATA.presets[state.preset] : null;
+    var html = "";
+    html += '<div class="result-card">';
+    if (preset) html += '<p class="small" style="margin:0 0 5px">示例预设：' + esc(preset.label) + ' · ' + esc(preset.desc) + '</p>';
+    html += '<h3>行为树适配度 <span class="small">6 问 + 开放语义修正 · 0–10</span></h3>';
+    html += '<div class="fit-row"><div class="fit-score">' + bt.score + '<span> / 10</span></div><span class="tag ' + tagClass + '">' + esc(bt.badge) + '</span></div>';
+    html += '<div class="fit-verdict ' + toneClass + '">' + esc(bt.verdict) + '</div>';
+    html += '<div class="meter" role="progressbar" aria-label="行为树适配分" aria-valuemin="0" aria-valuemax="10" aria-valuenow="' + bt.score + '"><div class="meter-fill" style="width:' + (bt.score * 10) + '%"></div></div>';
+    html += '<div class="breakdown">' + (bt.notes.length ? bt.notes.map(function (n) {
+      return '<span class="tag ' + (n.indexOf("-") === 0 ? "amber" : "green") + '">' + esc(n) + '</span>';
+    }).join("") : '<span class="tag">等待选择</span>') + '</div></div>';
+
+    html += '<div class="result-card"><h3>推荐技术栈 <span class="small">' + (recs.length ? "按适配分排序 · 点击查看矩阵" : "当前任务不需要硬套矩阵技术") + '</span></h3>';
+    if (recs.length) {
+      html += '<div class="rec-list">';
+      recs.slice(0, 6).forEach(function (r) {
+        html += '<button type="button" class="rec-item" data-open-tech="' + r.id + '">';
+        html += '<div class="rec-top"><span class="rec-name">' + esc(r.name) + '</span><span class="rec-score">' + r.score + '/99</span></div>';
+        html += '<div class="rec-mini-bar"><i style="width:' + r.score + '%"></i></div>';
+        html += '<div class="rec-tags">' + r.carriers.map(function (c) { return '<span class="tag cyan">' + esc(CARRIERS[c] ? CARRIERS[c].label : c) + '</span>'; }).join("") + '</div>';
+        html += '<div class="rec-why">' + esc(r.why) + '</div></button>';
+      });
+      html += '</div>';
+    } else {
+      html += '<div class="empty-state">直接使用 LLM / 普通函数 / 工作流。开放语义任务不需要把步骤写死成树；行为树最多只做最外层预算与验收护栏。</div>';
+    }
+    html += '<details class="manifest-details"><summary>查看全部 14 项得分</summary><div class="rec-list" style="margin-top:7px">';
+    a.list.forEach(function (r) {
+      html += '<button type="button" class="rec-item" data-open-tech="' + r.id + '" style="padding:7px 9px">';
+      html += '<div class="rec-top"><span class="rec-name" style="font-size:12px">' + esc(r.name) + '</span><span class="rec-score">' + r.score + '</span></div>';
+      html += '<div class="rec-mini-bar"><i style="width:' + r.score + '%;background:' + (r.score >= 45 ? 'var(--accent)' : 'var(--line-strong)') + '"></i></div>';
+      html += '</button>';
+    });
+    html += '</div></details></div>';
+
+    html += '<div class="result-card"><h3>建议测试计划 <span class="small">由当前选型生成 · 待在你的任务上执行</span></h3>';
+    html += '<div class="test-plan">' + tests.slice(0, 8).map(function (t) {
+      return '<div class="test-item"><div class="tid">' + esc(t.id) + ' · ' + esc(t.priority) + ' · ' + esc(t.tech) + '</div><div class="tcheck">' + esc(t.check) + '</div><div class="texpect">预期：' + esc(t.expected) + '</div></div>';
+    }).join("") + '</div>';
+    if (tests.length > 8) html += '<p class="small" style="margin:6px 0 0">还有 ' + (tests.length - 8) + ' 项见 Manifest JSON。</p>';
+    html += '</div>';
+
+    html += '<div class="result-card"><h3>Agent Manifest</h3><p class="small" style="margin:0">把当前选型、推荐技术与测试计划交给下游 Agent；页面 JSON 也可直接读取。</p>';
+    html += '<div class="result-actions"><button type="button" class="btn small primary" id="btn-copy-manifest">复制 Manifest JSON</button><button type="button" class="btn small" id="btn-download-manifest">下载 JSON</button><button type="button" class="btn small ghost" id="btn-reset-answers">重置</button></div>';
+    html += '<details class="manifest-details"><summary>预览 Manifest JSON</summary><pre class="manifest-pre" id="manifest-preview">' + esc(JSON.stringify(a.manifest, null, 2)) + '</pre></details></div>';
+    $("#result-column").innerHTML = html;
+    bindResultActions();
+  }
+
+  function bindResultActions() {
+    $$("#result-column [data-open-tech]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        selectTech(btn.dataset.openTech);
+        setActiveTab("matrix");
+      });
+    });
+    var copyBtn = $("#btn-copy-manifest");
+    if (copyBtn) copyBtn.addEventListener("click", function () {
+      copyText(JSON.stringify(lastAnalysis.manifest, null, 2), "已复制 Agent Manifest JSON");
+    });
+    var dlBtn = $("#btn-download-manifest");
+    if (dlBtn) dlBtn.addEventListener("click", function () {
+      downloadJson("agent-ai-technique-manifest.json", lastAnalysis.manifest);
+    });
+    var resetBtn = $("#btn-reset-answers");
+    if (resetBtn) resetBtn.addEventListener("click", resetAnswers);
+  }
+
+  function renderGroups() {
+    var box = $("#matrix-groups");
+    box.innerHTML = DATA.groups.map(function (g) {
+      return '<button type="button" class="chip ' + (state.matrixGroup === g.id ? "is-active" : "") + '" data-group="' + g.id + '">' + esc(g.label) + '</button>';
+    }).join("");
+    $$("button", box).forEach(function (b) {
+      b.addEventListener("click", function () {
+        state.matrixGroup = b.dataset.group;
+        renderGroups();
+        renderMatrix();
+      });
+    });
+  }
+
+  function matrixMatches(t) {
+    if (state.matrixGroup === "mine") {
+      if (!lastAnalysis || !lastAnalysis.byId[t.id] || lastAnalysis.byId[t.id].score < 45) return false;
+    } else if (state.matrixGroup !== "all" && t.group !== state.matrixGroup) {
+      return false;
+    }
+    var q = state.matrixQuery.trim().toLowerCase();
+    if (!q) return true;
+    var hay = [t.name, t.short, t.line, t.layer, t.useWhen, t.avoidWhen, t.combo,
+      t.carriers.map(function (c) { return CARRIERS[c] ? CARRIERS[c].label : c; }).join(" "),
+      t.probes.map(function (p) { return p.id + " " + p.input + " " + p.expect; }).join(" "),
+      t.evidence.join(" ")].join(" ").toLowerCase();
+    return hay.indexOf(q) >= 0;
+  }
+
+  function renderMatrix() {
+    var list = DATA.techniques.filter(matrixMatches);
+    var tbody = $("#matrix-body");
+    var html = "";
+    if (!list.length) {
+      html = '<tr><td colspan="7" class="cell-muted" style="padding:18px">没有匹配的技术。清除搜索或切换类别。</td></tr>';
+    } else {
+      list.forEach(function (t) {
+        var rec = lastAnalysis && lastAnalysis.byId[t.id] ? lastAnalysis.byId[t.id] : { score: 0 };
+        var badgeClass = rec.score >= 65 ? "green" : rec.score >= 45 ? "cyan" : "";
+        html += '<tr tabindex="0" role="button" aria-label="查看 ' + esc(t.name) + ' 的测试配方" data-tech="' + t.id + '" class="' + (t.id === state.selectedTech ? "is-selected" : "") + '">';
+        html += '<td class="tech-cell"><strong>' + esc(t.short) + '</strong><span>' + esc(t.line) + ' · ' + esc(GROUP[t.group] ? GROUP[t.group].label : t.group) + '</span></td>';
+        html += '<td>' + esc(t.layer) + '</td>';
+        html += '<td>' + t.carriers.map(function (c) { return '<span class="tag cyan">' + esc(CARRIERS[c] ? CARRIERS[c].label : c) + '</span>'; }).join(" ") + '</td>';
+        html += '<td>' + esc(t.useWhen) + '</td>';
+        html += '<td class="cell-muted">' + esc(t.avoidWhen) + '</td>';
+        html += '<td class="cell-tests">' + t.probes.map(function (p) { return esc(p.id); }).join(" · ") + '</td>';
+        html += '<td><span class="tag ' + badgeClass + '">' + (rec.score >= 45 ? "推荐 " + rec.score : rec.score + "/99") + '</span><div class="small" style="margin-top:4px">' + esc(t.evidence[0]) + '</div></td>';
+        html += '</tr>';
+      });
+    }
+    tbody.innerHTML = html;
+    $("#matrix-count").textContent = list.length + " / " + DATA.techniques.length + " 技术";
+    $$("#matrix-body tr[data-tech]").forEach(function (tr) {
+      tr.addEventListener("click", function () { selectTech(tr.dataset.tech); });
+      tr.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          selectTech(tr.dataset.tech);
+        }
+      });
+    });
+    renderTechDetail();
+  }
+
+  function renderTechDetail() {
+    var t = TECH[state.selectedTech] || DATA.techniques[0];
+    if (!t) return;
+    var rec = lastAnalysis && lastAnalysis.byId[t.id] ? lastAnalysis.byId[t.id] : { score: 0, why: "低信号" };
+    var html = '<div class="detail-head"><div><h3>' + esc(t.name) + '</h3><div class="detail-sub">' + esc(t.line) + ' · ' + esc(GROUP[t.group] ? GROUP[t.group].label : t.group) + ' · 当前匹配 ' + rec.score + '/99 · ' + esc(rec.why) + '</div></div>';
+    html += '<div class="rec-tags">' + t.carriers.map(function (c) { return '<span class="tag cyan">' + esc(CARRIERS[c] ? CARRIERS[c].label : c) + '</span>'; }).join(" ") + '</div></div>';
+    html += '<div class="detail-grid">';
+    html += '<div class="detail-block"><h4>Agent 落点</h4><p>' + esc(t.layer) + '</p><h4>怎么组合</h4><p>' + esc(t.combo) + '</p><h4>证据文件</h4><div class="evidence-list">' + t.evidence.map(function (e) { return '<code>' + esc(e) + '</code>'; }).join("") + '</div></div>';
+    html += '<div class="detail-block"><h4>最小测试配方</h4><div class="probe-list">' + t.probes.map(function (p) {
+      return '<div class="probe"><div class="pid">' + esc(p.id) + '</div><div class="pin">' + esc(p.input) + '</div><div class="pexp">断言：' + esc(p.expect) + '</div></div>';
+    }).join("") + '</div></div>';
+    html += '<div class="detail-block"><h4>何时启用</h4><p>' + esc(t.useWhen) + '</p></div>';
+    html += '<div class="detail-block"><h4>何时别用</h4><p>' + esc(t.avoidWhen) + '</p></div>';
+    html += '</div>';
+    $("#tech-detail").innerHTML = html;
+  }
+
+  function selectTech(id) {
+    if (!TECH[id]) return;
+    state.selectedTech = id;
+    renderMatrix();
+  }
+
+  function renderScenarios() {
+    $("#scenario-body").innerHTML = DATA.scenarios.map(function (s) {
+      var stack = s.stack.length ? s.stack.map(function (id) { return '<span class="tag cyan">' + esc(TECH[id] ? TECH[id].short : id) + '</span>'; }).join(" ") : '<span class="tag">' + esc(s.stackText) + '</span>';
+      return '<tr>' +
+        '<td><span class="cell-strong">' + esc(s.name) + '</span></td>' +
+        '<td><span class="fit-badge"><span class="bar"><i style="width:' + (s.btFit * 10) + '%"></i></span>' + s.btFit + '/10</span></td>' +
+        '<td>' + esc(s.verdict) + '</td>' +
+        '<td><div class="rec-tags">' + stack + '</div></td>' +
+        '<td class="cell-muted">' + esc(s.note) + '</td></tr>';
+    }).join("");
+  }
+
+  function renderCarrierGrid() {
+    var html = "";
+    Object.keys(CARRIERS).forEach(function (key) {
+      var c = CARRIERS[key];
+      html += '<div class="carrier-card"><h4>' + esc(c.label) + '</h4><p>' + esc(c.desc) + '</p></div>';
+    });
+    $("#carrier-grid").innerHTML = html;
+  }
+
+  function renderGates() {
+    $("#gate-grid").innerHTML = DATA.gates.map(function (g) {
+      return '<div class="gate-card"><div class="gnum">' + esc(g.num) + ' / ' + esc(g.tag) + '</div><h3>' + esc(g.title) + '</h3><p>' + esc(g.desc) + '</p></div>';
+    }).join("");
+  }
+
+  function renderCommands() {
+    var box = $("#command-grid");
+    box.innerHTML = DATA.commands.map(function (c, i) {
+      return '<div class="command-card"><h3>' + esc(c.title) + '</h3><pre>' + esc(c.cmd) + '</pre><p class="small" style="margin:6px 0 0">预期：' + esc(c.result) + '</p><button type="button" class="btn small ghost cmd-copy" data-cmd-index="' + i + '">复制命令</button></div>';
+    }).join("");
+    $$(".cmd-copy", box).forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var c = DATA.commands[Number(btn.dataset.cmdIndex)];
+        if (c) copyText(c.cmd, "已复制命令");
+      });
+    });
+  }
+
+  function renderPrompt() {
+    var p = DATA.promptPro;
+    var reframed = '<h3>Prompt Pro 改写后的执行提纲</h3>';
+    reframed += '<h4>原始请求摘要</h4><p>' + esc(p.original) + '</p>';
+    reframed += '<h4>目标</h4><p>' + esc(p.goal) + '</p>';
+    reframed += '<h4>范围</h4><ul>' + p.scope.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join("") + '</ul>';
+    reframed += '<h4>约束</h4><ul>' + p.constraints.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join("") + '</ul>';
+    reframed += '<h4>输出</h4><ul>' + p.outputs.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join("") + '</ul>';
+    $("#prompt-reframed").innerHTML = reframed;
+
+    var mapping = '<h3>原始请求 → 已实现映射</h3><table class="map-table"><thead><tr><th>你的要求</th><th>本页落点</th></tr></thead><tbody>';
+    mapping += p.mapping.map(function (m) {
+      return '<tr><td>' + esc(m.ask) + '</td><td>' + esc(m.built) + '</td></tr>';
+    }).join("");
+    mapping += '</tbody></table>';
+    $("#prompt-mapping").innerHTML = mapping;
+
+    var acceptance = '<h3>验收清单</h3><div class="accept-list">';
+    acceptance += p.acceptance.map(function (a) {
+      var pass = String(a.status).indexOf("PASS") === 0;
+      return '<div class="accept-row"><span>' + esc(a.label) + '</span><span class="accept-status ' + (pass ? "is-pass" : "") + '">' + esc(a.status) + '</span></div>';
+    }).join("");
+    acceptance += '</div><h4>验证命令</h4><pre class="prompt-block">npm run lint\npython projects/agent-bt-loop-demo/tests/test_demo.py\npython projects/behavior-tree-llm-BV18BFKzDETh/tests/verify_all.py\nPlaywright: 打开本页，检查 tabs / 问卷 / 矩阵 / 回放 / 320px+390px 溢出 / 0 console error</pre>';
+    $("#prompt-acceptance").innerHTML = acceptance;
+  }
+
+  function setActiveTab(tab) {
+    if (["picker", "matrix", "tests", "prompt"].indexOf(tab) < 0) tab = "picker";
+    $$(".tab").forEach(function (b) {
+      var on = b.dataset.tab === tab;
+      b.classList.toggle("is-active", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+      b.tabIndex = on ? 0 : -1;
+    });
+    $$(".panel").forEach(function (p) {
+      var on = p.id === "panel-" + tab;
+      p.classList.toggle("is-active", on);
+      p.hidden = !on;
+    });
+    if (tab === "matrix") renderMatrix();
+    if (tab === "tests") renderReplayStage();
+    try { history.replaceState(null, "", "#" + tab); } catch (e) {}
+  }
+
+  function initTabs() {
+    var tabs = $$(".tab");
+    tabs.forEach(function (tab, idx) {
+      tab.addEventListener("click", function () { setActiveTab(tab.dataset.tab); });
+      tab.addEventListener("keydown", function (e) {
+        if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+        e.preventDefault();
+        var next = (idx + (e.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length;
+        tabs[next].focus();
+        tabs[next].click();
+      });
+    });
+    $$("[data-goto]").forEach(function (btn) {
+      btn.addEventListener("click", function () { setActiveTab(btn.dataset.goto); });
+    });
+    var initial = (location.hash || "").replace("#", "");
+    if (["picker", "matrix", "tests", "prompt"].indexOf(initial) >= 0) setActiveTab(initial);
+  }
+
+  function activeExample() {
+    var found = DATA.examples.filter(function (x) { return x.id === state.replay.scenarioId; })[0];
+    return found || DATA.examples[0];
+  }
+
+  function renderReplayTabs() {
+    var box = $("#replay-tabs");
+    box.innerHTML = DATA.examples.map(function (ex) {
+      var on = ex.id === state.replay.scenarioId;
+      return '<button type="button" role="tab" class="replay-tab ' + (on ? "is-active" : "") + '" data-replay="' + ex.id + '" aria-selected="' + (on ? "true" : "false") + '"><strong>' + esc(ex.short) + '</strong><span>' + esc(ex.verified) + '</span></button>';
+    }).join("");
+    $$("[data-replay]", box).forEach(function (b) {
+      b.addEventListener("click", function () { setReplayScenario(b.dataset.replay); });
+    });
+  }
+
+  function renderReplayStage() {
+    var ex = activeExample();
+    if (!ex) return;
+    var steps = ex.steps;
+    var idx = clamp(state.replay.step, 0, steps.length - 1);
+    var step = steps[idx];
+    var metrics = ex.metrics.map(function (m) {
+      return '<span class="tag green">' + esc(m.label) + ' ' + esc(m.value) + '</span>';
+    }).join("");
+    var events = step.events.map(function (ev) {
+      return '<div class="event-row"><span class="event-tick">' + esc(ev.tick) + '</span><span class="event-text">' + esc(ev.text) + '</span></div>';
+    }).join("");
+    var dots = steps.map(function (s, i) {
+      return '<button type="button" class="replay-dot ' + (i === idx ? "is-active" : "") + ' ' + (i < idx ? "is-done" : "") + '" data-step="' + i + '">' + (i + 1) + '. ' + esc(s.title) + '</button>';
+    }).join("");
+    var stack = ex.stack.map(function (id) { return '<span class="tag cyan">' + esc(TECH[id] ? TECH[id].short : id) + '</span>'; }).join(" ");
+    var html = '<div class="replay-top"><div><div class="replay-step-label">STEP ' + (idx + 1) + ' / ' + steps.length + ' · ' + esc(step.tick) + '</div><h4 class="replay-title">' + esc(ex.title) + ' · ' + esc(step.title) + '</h4></div><div class="replay-summary">' + metrics + '</div></div>';
+    html += '<div class="replay-progress"><i style="width:' + Math.round(((idx + 1) / steps.length) * 100) + '%"></i></div>';
+    html += '<p class="replay-desc">' + esc(step.desc) + '</p>';
+    html += '<div class="event-list">' + events + '</div>';
+    html += '<div class="expect-box"><strong>EXPECTED ASSERTION</strong>' + esc(step.expect) + ' <span class="tag green" style="margin-left:6px">' + esc(step.status) + '</span></div>';
+    html += '<div class="replay-steps">' + dots + '</div>';
+    html += '<div class="replay-summary">' + stack + '<span class="tag">' + esc(ex.verified) + '</span></div>';
+    html += '<div class="result-actions"><button type="button" class="btn small ghost" id="replay-copy-command">复制复现命令</button><span class="small" style="align-self:center">' + esc(ex.command) + '</span></div>';
+    $("#replay-stage").innerHTML = html;
+    $("#replay-prev").disabled = idx === 0;
+    $("#replay-next").disabled = idx === steps.length - 1;
+    $$("#replay-stage [data-step]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        stopReplay();
+        state.replay.step = Number(b.dataset.step);
+        renderReplayStage();
+      });
+    });
+    var copyBtn = $("#replay-copy-command");
+    if (copyBtn) copyBtn.addEventListener("click", function () { copyText(ex.command, "已复制复现命令"); });
+  }
+
+  function stopReplay() {
+    if (state.replay.timer) {
+      clearInterval(state.replay.timer);
+      state.replay.timer = null;
+    }
+    var play = $("#replay-play");
+    if (play) play.textContent = "▶ 播放";
+  }
+
+  function setReplayScenario(id) {
+    stopReplay();
+    state.replay.scenarioId = id;
+    state.replay.step = 0;
+    renderReplayTabs();
+    renderReplayStage();
+  }
+
+  function stepReplay(delta) {
+    stopReplay();
+    var ex = activeExample();
+    state.replay.step = clamp(state.replay.step + delta, 0, ex.steps.length - 1);
+    renderReplayStage();
+  }
+
+  function resetReplay() {
+    stopReplay();
+    state.replay.step = 0;
+    renderReplayStage();
+  }
+
+  function toggleReplay() {
+    var ex = activeExample();
+    if (state.replay.timer) {
+      stopReplay();
+      return;
+    }
+    if (state.replay.step >= ex.steps.length - 1) state.replay.step = 0;
+    renderReplayStage();
+    $("#replay-play").textContent = "⏸ 暂停";
+    state.replay.timer = setInterval(function () {
+      var cur = activeExample();
+      if (state.replay.step >= cur.steps.length - 1) {
+        stopReplay();
+        return;
+      }
+      state.replay.step += 1;
+      renderReplayStage();
+    }, 1600);
+  }
+
+  function initReplayControls() {
+    renderReplayTabs();
+    renderReplayStage();
+    $("#replay-prev").addEventListener("click", function () { stepReplay(-1); });
+    $("#replay-next").addEventListener("click", function () { stepReplay(1); });
+    $("#replay-reset").addEventListener("click", resetReplay);
+    $("#replay-play").addEventListener("click", toggleReplay);
+  }
+
+  function fallbackCopy(text, message) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.left = "-9999px";
+    ta.style.top = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand("copy");
+      toast(message);
+    } catch (e) {
+      toast("复制失败，请手动选择文本");
+    }
+    document.body.removeChild(ta);
+  }
+
+  function copyText(text, message) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast(message); }).catch(function () { fallbackCopy(text, message); });
+    } else {
+      fallbackCopy(text, message);
+    }
+  }
+
+  function downloadJson(filename, obj) {
+    var blob = new Blob([JSON.stringify(obj, null, 2)], { type: "application/json" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1200);
+    toast("已下载 " + filename);
+  }
+
+  function updateAll() {
+    analyze();
+    renderResult();
+    if (state.activeTab === "matrix") renderMatrix();
+  }
+
+  function init() {
+    renderQuestions();
+    renderPresets();
+    renderGroups();
+    renderScenarios();
+    renderCarrierGrid();
+    renderGates();
+    renderCommands();
+    renderPrompt();
+    initReplayControls();
+    initTabs();
+    $("#preset-bar").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-preset]");
+      if (b) applyPreset(b.dataset.preset);
+    });
+    var search = $("#matrix-search");
+    search.addEventListener("input", function () {
+      state.matrixQuery = search.value;
+      renderMatrix();
+    });
+    applyPreset("math", true);
+    renderMatrix();
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>

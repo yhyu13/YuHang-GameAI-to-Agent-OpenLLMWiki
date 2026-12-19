@@ -18,6 +18,7 @@
 | 入口 | 说明 |
 |---|---|
 | `reports/workbench.html` | **单文件交互式总览**（概念地图 / 能力矩阵 / 混合架构 / 项目链接），浏览器直接打开 |
+| `reports/agent-ai-technique-matrix.html` | **技术分配与测试矩阵**（14 项技术 × Agent 封装 × 最小测试；8 题交互选型 + 自定义回答 + 已验证 demo 回放），浏览器直接打开 |
 | `reports/deep-research-game-ai-for-agents.md` | Deep Research 长报告（六条线全景、逐项映射、能力矩阵、反模式、开放问题、来源） |
 | `entity/` | 14 张概念实体卡（定义 / 机制 / 边界 / 关联） |
 | `synthesis/` | 4 篇综合论题（决策范式分层、Smart Objects→工具协议、感知-黑板-导演、LLM × 游戏 AI 混合架构） |

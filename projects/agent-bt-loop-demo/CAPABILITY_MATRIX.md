@@ -1,6 +1,8 @@
 # 能力矩阵：哪些任务适合用 Behavior Tree 骨架做 Agent Loop
 
 > 配套 demo：`run_demo.py` 三个场景（数学辅导 / single HTML 小游戏 / 中断与回滚）已在本机跑通，32 项断言全部 PASS。
+>
+> 扩展到全部 14 项传统游戏 AI 技术的 Agent 封装与测试矩阵（含 8 题交互选型 + 13 场景本矩阵）：`reports/agent-ai-technique-matrix.html`。
 
 ## 1. 一句话判据
 
