@@ -10,7 +10,7 @@
 |---|---|---|
 | Skill 包 | `skill/game-ai-behavior-tree-llm/`（已入 vault `SKILL/game-dev/tier0/` 与 `~/.agents/skills/`） | SKILL.md + 4 references + 4 scripts + 3 templates + 2 examples（14 文件）；容量分 **10.0**；selftest **155/155**；compile_tree.py 新增 |
 | PPT 课件 | `ppt/deck.pptx`、`ppt/preview/` | 14 页，13.33×7.5 in，check_deck PASS；预览截图 s01–s14 |
-| 口播片 | `reel/out/README.md（成片不入库，链接说明）` | 244.37s，1920×1080，30fps，7331 帧，30.3MB；Edge-TTS zh-CN-YunyangNeural；verify PASS |
+| 口播片 | 成片 mp4 不入库（约 30MB），链接说明见 reel/out/README.md | 244.37 秒 1080p/30fps；本地曾 verify PASS |
 | AI 小镇 demo | `demo/index.html` | 单文件离线（约 212KB）；8 馆主、BT 运行时、LLM 编译器、Jev 决策卡；Playwright 全过（lead 23/23、smoke ALL PASS、security PASS） |
 | Spec Workbench | `workbench/index.html` | 单文件：依赖图、架构图、进度 16/16、任务表、council 状态 |
 | 调研 | `docs/RESEARCH.md`、`$YH_KB_RESEARCH/game-ai-behavior-tree-llm/` | 原片拆解 + Jev/PORTAL/Text2BT/AI Town 来源（2026-12-17） |
