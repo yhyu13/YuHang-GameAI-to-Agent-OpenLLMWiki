@@ -1,0 +1,1 @@
+"""Deterministic benchmark harness for pure ReAct vs BT-skeleton loop."""

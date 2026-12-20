@@ -1,0 +1,158 @@
+{
+  "protocol": "smart-object-rfc/0.1",
+  "tools": [
+    {
+      "id": "workspace.apply_patch",
+      "version": "1.0.0",
+      "object_type": "workspace.repo",
+      "title": "Apply patch to one repo file",
+      "description": "Mutating affordance: modify one file under an exclusive instance lease.",
+      "input_schema": {
+        "type": "object",
+        "required": ["path", "unified_diff"],
+        "properties": {
+          "path": {"type": "string", "minLength": 1},
+          "unified_diff": {"type": "string", "minLength": 1}
+        },
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["path", "changed", "revision"],
+        "properties": {
+          "path": {"type": "string"},
+          "changed": {"type": "boolean"},
+          "revision": {"type": "integer"}
+        }
+      },
+      "preconditions": [
+        {
+          "fact": "actor.permissions",
+          "op": "contains",
+          "value": "repo.write",
+          "reason": "actor lacks repo.write"
+        },
+        {
+          "fact": "state.writable",
+          "op": "eq",
+          "value": true,
+          "reason": "workspace is not writable"
+        },
+        {
+          "fact": "state.branch_protected",
+          "op": "eq",
+          "value": false,
+          "reason": "protected branch is frozen"
+        },
+        {
+          "fact": "state.clean",
+          "op": "eq",
+          "value": true,
+          "reason": "workspace must be clean before patching"
+        },
+        {
+          "fact": "state.clean",
+          "op": "fresh",
+          "min_confidence": 0.8,
+          "reason": "workspace state is stale, uncovered, or low-confidence"
+        }
+      ],
+      "effect": {
+        "kind": "mutating",
+        "changes": [
+          {"op": "increment", "path": "state.revision", "by": 1},
+          {"op": "set", "path": "state.clean", "value": false}
+        ],
+        "postconditions": [
+          {"fact": "state.clean", "op": "eq", "value": false}
+        ],
+        "rollback": {"strategy": "snapshot"}
+      },
+      "lease": {
+        "mode": "exclusive",
+        "scope": "instance",
+        "resource": "${instance_id}",
+        "ttl_ms": 30000,
+        "renewable": true,
+        "fencing_token": true,
+        "on_expiry": "revoke"
+      },
+      "failure_semantics": {
+        "retryable": ["LEASE_BUSY", "OBSERVATION_STALE", "LOW_CONFIDENCE"],
+        "non_retryable": [
+          "SCHEMA_INVALID",
+          "PERMISSION_DENIED",
+          "PRECONDITION_FAILED",
+          "STALE_FENCING_TOKEN",
+          "POSTCONDITION_FAILED",
+          "EXECUTION_FAILED",
+          "ROLLBACK_FAILED"
+        ],
+        "on_partial_effect": "rollback"
+      }
+    },
+    {
+      "id": "workspace.read_file",
+      "version": "1.0.0",
+      "object_type": "workspace.repo",
+      "title": "Read one repo file",
+      "description": "Read-only affordance: available to actors with repo.read, even when dirty.",
+      "input_schema": {
+        "type": "object",
+        "required": ["path"],
+        "properties": {
+          "path": {"type": "string", "minLength": 1}
+        },
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["path", "content"],
+        "properties": {
+          "path": {"type": "string"},
+          "content": {"type": "string"}
+        }
+      },
+      "preconditions": [
+        {
+          "fact": "actor.permissions",
+          "op": "contains",
+          "value": "repo.read",
+          "reason": "actor lacks repo.read"
+        },
+        {
+          "fact": "state.readable",
+          "op": "eq",
+          "value": true,
+          "reason": "workspace is not readable"
+        },
+        {
+          "fact": "state.readable",
+          "op": "fresh",
+          "min_confidence": 0.8,
+          "reason": "workspace state is stale, uncovered, or low-confidence"
+        }
+      ],
+      "effect": {
+        "kind": "read_only",
+        "changes": [],
+        "postconditions": [],
+        "rollback": {"strategy": "none"}
+      },
+      "lease": {"mode": "none"},
+      "failure_semantics": {
+        "retryable": ["OBSERVATION_STALE", "LOW_CONFIDENCE"],
+        "non_retryable": [
+          "SCHEMA_INVALID",
+          "PERMISSION_DENIED",
+          "PRECONDITION_FAILED",
+          "STALE_FENCING_TOKEN",
+          "POSTCONDITION_FAILED",
+          "EXECUTION_FAILED",
+          "ROLLBACK_FAILED"
+        ],
+        "on_partial_effect": "report_only"
+      }
+    }
+  ]
+}

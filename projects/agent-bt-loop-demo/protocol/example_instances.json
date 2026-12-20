@@ -1,0 +1,59 @@
+{
+  "protocol": "smart-object-rfc/0.1",
+  "instances": [
+    {
+      "id": "repo:agent-bt-loop-demo",
+      "object_type": "workspace.repo",
+      "state": {
+        "readable": true,
+        "writable": true,
+        "branch_protected": false,
+        "clean": true,
+        "revision": 7,
+        "test_runner_ready": true
+      },
+      "observation": {
+        "source": "fs_probe",
+        "observed_at": "2026-12-20T10:00:00Z",
+        "ttl_ms": 5000,
+        "confidence": 0.98,
+        "covers": [
+          "readable",
+          "writable",
+          "branch_protected",
+          "clean",
+          "revision",
+          "test_runner_ready"
+        ]
+      },
+      "leases": []
+    },
+    {
+      "id": "repo:readonly-mirror",
+      "object_type": "workspace.repo",
+      "state": {
+        "readable": true,
+        "writable": false,
+        "branch_protected": true,
+        "clean": true,
+        "revision": 3,
+        "test_runner_ready": false
+      },
+      "observation": {
+        "source": "fs_probe",
+        "observed_at": "2026-12-20T10:00:00Z",
+        "ttl_ms": 5000,
+        "confidence": 0.97,
+        "covers": [
+          "readable",
+          "writable",
+          "branch_protected",
+          "clean",
+          "revision",
+          "test_runner_ready"
+        ]
+      },
+      "leases": []
+    }
+  ]
+}

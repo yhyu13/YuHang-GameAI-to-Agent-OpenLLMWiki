@@ -6,7 +6,10 @@
   "type": "module",
   "scripts": {
     "lint": "node bin/wiki-lint.mjs",
-    "test:demo": "python projects/agent-bt-loop-demo/tests/test_demo.py"
+    "test:demo": "python projects/agent-bt-loop-demo/tests/test_demo.py",
+    "test:bench": "python projects/agent-bt-loop-demo/tests/test_bench.py",
+    "test:protocol": "python projects/agent-bt-loop-demo/protocol/protocol_check.py",
+    "test:director": "python projects/agent-bt-loop-demo/director/director_demo.py"
   },
   "keywords": [
     "game-ai",

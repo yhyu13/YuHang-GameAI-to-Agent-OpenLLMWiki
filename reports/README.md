@@ -6,3 +6,6 @@
 - 原始来源与证据：`../raw/documents/2026-12-19-traditional-game-ai-sources.md`、`../raw/sessions/2026-12-19-game-ai-to-agent-session.md`。
 - 可视化轨迹报告：`../projects/agent-bt-loop-demo/out/trace-report.html`。
 - 前一项目 workbench：`../projects/behavior-tree-llm-BV18BFKzDETh/workbench/index.html`。
+- benchmark-react-vs-bt.md：纯 ReAct loop vs BT 骨架受控 benchmark（7 场景 × 2 引擎 × 5 次 = 70 次运行；BT 35/35，ReAct 25/35；LLM 调用 40 vs 175）。
+- smart-object-agent-protocol-rfc.md：Smart Object × Agent 工具协议 RFC v0.1（precondition / effect / lease / fencing / 动态可用性 + 15 项实测）。
+- agent-director-design.md：长任务 Agent 的 Director（预算/节奏/升级治理）设计与 12/12 演示校验。
