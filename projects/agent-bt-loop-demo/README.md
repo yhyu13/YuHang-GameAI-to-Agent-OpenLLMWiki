@@ -86,6 +86,13 @@ plan(goal: str, state: dict, reason: str) -> dict  # 返回 plan JSON
 4. **黑板上不放会被回滚污染的运行态到树节点里**：Running 的异步作业状态可以放黑板或 Action 闭包中；本 demo 演示了两类。
 5. **所有事件进 trace/events**：重试、测试失败、重规划、回滚都能审计与断言。
 
+## 扩展实验与治理（2026-12-20）
+
+- 受控 benchmark（ReAct vs BT）：bench/bench.py + bench/results.json + tests/test_bench.py（29 checks PASS）。结果与图表见 ../../reports/benchmark-react-vs-bt.md。
+- Smart Object 工具协议 RFC v0.1：../../reports/smart-object-agent-protocol-rfc.md + protocol/protocol_check.py（15 checks PASS）。
+- Agent Director 设计：../../reports/agent-director-design.md + director/director_demo.py（12/12 PASS）；已实现真实集成适配器 director/agent_director_adapter.py（DirectedAgentLoop 包装真实 bt_agent.AgentLoop/Runtime）+ tests/test_director_adapter.py（20 checks PASS：health path 0 directives；stubborn blocker -> reflect -> switch_strategy -> 真实 replan -> pause_escalate；确定性一致）。
+- 图表生成：bench/make_charts.py -> ../../reports/figures/*.svg。
+
 ## 能力矩阵摘要
 
 详细见 `CAPABILITY_MATRIX.md`：

@@ -83,6 +83,8 @@
 
 ## 4. 能力矩阵（详见 projects/agent-bt-loop-demo/CAPABILITY_MATRIX.md）
 
+**实测校准（2026-12-20）**：受控 benchmark（70 次运行，Mock LLM）支持“BT 在崩溃恢复与 LLM 预算控制上占优”（35/35 vs 25/35；LLM 调用 40 vs 175），但成功路径两者都通过，不代表真实 LLM 语义/延迟优势。详见 [benchmark-react-vs-bt.md](benchmark-react-vs-bt.md) 与图表（[通过率](figures/benchmark_success_rate.svg)、[成本](figures/benchmark_cost.svg)）。
+
 | 场景 | 跨 tick | 多工具 | 失败恢复 | 抢占 | 审计 | 开放语义 | BT 适配度 | 结论 |
 |---|---|---|---|---|---|---|---|---|
 | 长任务研究/每日简报 | ★★★ | ★★★ | ★★★ | ★★ | ★★★ | ★★ | 9/10 | 最适合 |

@@ -40,6 +40,19 @@
   - 场景 C：Selector 抢占 Running 任务并清 scratch；坏计划热替换后崩溃 → 自动回滚 last_known_good 旧树 + 黑板恢复。
 - **behavior-tree-llm-BV18BFKzDETh**：`docs/ACCEPTANCE.md` 记录 verify_all 11/11 PASS；技能容量分 10.0（tier0）；3 模型 3 轮评审 R3 一致 HIGH（9.36/9.29/9.20），0 P0/P1；对抗评审问题已修复并复验 HIGH。
 
+## 实测图表（Benchmark 与能力矩阵）
+
+![BT vs ReAct 各场景通过率](reports/figures/benchmark_success_rate.svg)
+
+![35 次运行总消耗：LLM 调用与 token proxy](reports/figures/benchmark_cost.svg)
+
+![能力矩阵：BT 骨架适配度](reports/figures/capability_matrix_fit.svg)
+
+- **受控 benchmark（70 次运行，确定性 Mock LLM；5 次同种子重复，验证确定性，不等同真实统计样本）**：BT 骨架任务通过 **35/35**，纯 ReAct **25/35**；总 LLM 调用 **40 vs 175**（**-77.1%**）；token proxy 21,500 vs 64,500（估算，非实测计费）。差异集中在工具崩溃后的干净状态（BT 5/5 vs ReAct 0/5）与严格 LLM 预算（5/5 vs 0/5）。
+- **证据**：[benchmark 报告](reports/benchmark-react-vs-bt.md) · [能力矩阵（含实测校准）](projects/agent-bt-loop-demo/CAPABILITY_MATRIX.md) · [bench/results.json](projects/agent-bt-loop-demo/bench/results.json) · [test_bench.py](projects/agent-bt-loop-demo/tests/test_bench.py) · [bench.py](projects/agent-bt-loop-demo/bench/bench.py)
+- **图表生成**：[make_charts.py](projects/agent-bt-loop-demo/bench/make_charts.py)（python projects/agent-bt-loop-demo/bench/make_charts.py）
+- **边界**：Mock LLM 非真实模型；token 为假设公式估算；回滚只覆盖内存黑板/树，不撤销外部副作用；不证明 BT 在真实 LLM 语义推理或墙钟延迟上更强。
+
 ## 能力矩阵速览
 
 | 场景 | BT 适配度 | 结论 |
@@ -87,7 +100,7 @@ YuHang-GameAI-to-Agent-OpenLLMWiki/
 ## 边界与诚实声明
 
 - 外部来源为 2026-12-17 / 2026-12-19 的搜索引擎摘要 + 少量官方文档/论文页面摘要；未逐页抓取全文，已在 `raw/documents/2026-12-19-traditional-game-ai-sources.md` 标注检索级别。需要更强核验时应补全文抓取与引用页码。
-- 能力矩阵来自 3 个 demo + 文献判断（high-inference），不是大规模受控 benchmark；下一轮应做纯 ReAct vs BT 骨架的量化对照（见报告「开放问题」）。
+- 能力矩阵来自 3 个 demo + 文献判断 + 首轮 Mock benchmark（7 场景 × 5 次同种子重复，确定性一致；非真实 LLM 统计样本）。下一步扩展到真实 LLM 采样对照（见 benchmark 报告「局限」）。
 - `projects/behavior-tree-llm-BV18BFKzDETh` 为控制仓库体积，未提交 10GB 渲染帧目录、分段音频、原片 mp4 与成片 mp4（成片链接说明见 projects/behavior-tree-llm-BV18BFKzDETh/reel/out/README.md）；保留完整 docs、skill、ppt、demo、workbench、tests 与 reel 可复现源（口播稿/时间轴/画布页面）。
 
 ## 许可证

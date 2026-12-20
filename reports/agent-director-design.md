@@ -512,7 +512,7 @@ exit 0
 - demo 是**确定性模拟器**（脚本化阶段 + 模拟执行器回执），不是真实 LLM/BT 运行时；数字（tokens、latency、context_fill）是构造的压力轨迹，用来验证治理逻辑与审计格式，不代表真实任务分布。
 - 阈值是**示例默认值**（`director-v1`），未在真实长任务上校准；不同任务家族的预算/延迟刻度不同，需要按任务契约配置。
 - L4D AI Director / Drama Manager / Storylets 引用为检索摘要级（raw 文件 E1–E3、D1），未做原文逐页核验。
-- 适配器对现有 `bt_agent/` 的接入（§5）是接口设计与草图，**尚未写进共享代码、未跑集成回归**（本次只允许新增 `director/**` 与报告）。
+- 适配器对现有 `bt_agent/` 的接入（§5）已由 `director/agent_director_adapter.py` 落地并接入真实 `AgentLoop/Runtime`；集成回归 `tests/test_director_adapter.py` 20 checks PASS（见 §13）。
 - outcome 判据（2 tick / 4 tick 窗口）是启发式的；例如延迟 EWMA 收敛较慢，降级 outcome 窗口设为 4 tick 才判 effective。真实系统应按动作类型定义可配置评估窗口。
 - 错误签名归一化规则（`category:object`）尚未标准化，需要和工具层 schema 一起定义。
 
@@ -531,7 +531,14 @@ exit 0
 
 ---
 
-## 12. 关联
+## 12. 集成落地（2026-12-20）
+
+- 可用适配器：projects/agent-bt-loop-demo/director/agent_director_adapter.py，DirectedAgentLoop 组合真实 bt_agent.AgentLoop / Runtime：每 tick 从 runtime 结果构造 observation 交给 Director.on_tick，仅执行白名单指令（compress_context / reflect / switch_strategy -> pending_replan 热替换 / degrade_resources / restore_resources / pause_escalate / abort），并调用 director.ack 记录效果。
+- 集成回归：tests/test_director_adapter.py -> 20 checks PASS。健康场景 0 指令完成；顽固阻塞场景触发 degrade_resources -> reflect -> switch_strategy（真实 replan 热替换，plan_version 递增）-> pause_escalate，final_level=4，escalation packet 存在，ticks<=max_ticks；两次运行 ticks/directives/event count 完全一致。
+- 修复记录：初版适配器在 pending_replan 时提前 continue 导致 Director 未观测；改为先观测/执行指令再处理 replan。
+- 局限：适配器 observation 中 latency_ms 目前为 0、context_fill 为黑板规模启发式估算；token 为启发式估算；尚未接入真实 LLM / 外部计量。
+
+## 13. 关联
 
 - 实体：[[entity/ai-director]]、[[entity/needs-and-schedules]]、[[entity/storylets]]、[[entity/perception-system]]、[[entity/blackboard-architecture]]、[[entity/behavior-tree]]
 - 综合：[[synthesis/perception-blackboard-pacing]]、[[synthesis/traditional-game-ai-to-agent-hierarchy]]

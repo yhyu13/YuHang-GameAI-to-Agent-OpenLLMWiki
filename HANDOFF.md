@@ -12,12 +12,13 @@
 ## 已完成（2026-12-20 子代理并行交付）
 - 受控 benchmark：reports/benchmark-react-vs-bt.md（70 次运行；BT 35/35，ReAct 25/35；LLM 调用 40 vs 175）。
 - Smart Object 协议 RFC：reports/smart-object-agent-protocol-rfc.md + projects/agent-bt-loop-demo/protocol/（15 checks PASS）。
-- Agent Director 设计：reports/agent-director-design.md + projects/agent-bt-loop-demo/director/（12/12 PASS，72 行回放 JSONL）。
+- Agent Director 设计：reports/agent-director-design.md + projects/agent-bt-loop-demo/director/（12/12 PASS，72 行回放 JSONL）；真实 AgentLoop 集成适配器 director/agent_director_adapter.py + tests/test_director_adapter.py（20 checks PASS；含 switch_strategy→真实 replan）。
+- README 加入实测图表（reports/figures/*.svg）、benchmark/能力矩阵证据链接。
 
 ## 未完成 / 下一步（按优先级）
 1. 全文核验：当前外部来源是搜索摘要级；下一轮抓取关键原文（GDC 论文、UE 文档、arXiv 论文）补齐引用页码。
 2. 原术语确认：用户提到 GTOS / GAOS，已在报告中注明近似 GOAP/GAS/Utility/HTN，待确认是否另有所指。
-3. 把 Director 适配器接入 bt_agent/ 的真实 AgentLoop 并补集成回归；把 bench 扩展到真实 LLM 采样对照。
+3. 把 bench 扩展到真实 LLM 采样对照；补齐 Director 的真实 latency/token 计量。
 
 ## 入口
 - 总览：README.md

@@ -9,3 +9,4 @@
 - benchmark-react-vs-bt.md：纯 ReAct loop vs BT 骨架受控 benchmark（7 场景 × 2 引擎 × 5 次 = 70 次运行；BT 35/35，ReAct 25/35；LLM 调用 40 vs 175）。
 - smart-object-agent-protocol-rfc.md：Smart Object × Agent 工具协议 RFC v0.1（precondition / effect / lease / fencing / 动态可用性 + 15 项实测）。
 - agent-director-design.md：长任务 Agent 的 Director（预算/节奏/升级治理）设计与 12/12 演示校验。
+- figures/：README 与报告引用的 SVG 图表（通过率、成本、能力矩阵）与生成说明。

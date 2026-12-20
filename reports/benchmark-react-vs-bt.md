@@ -17,6 +17,14 @@
 - **Token proxy**：在下方显式假设下，BT 平均 `614.3` /场景运行，ReAct 平均 `1842.9`；35 次运行总估算 BT `21500`，ReAct `64500`（减少 66.7%）。这不是实测 tokenizer 或 API 计费。
 - **不能说的事**：本实验没有证明 BT 在真实 LLM 语义推理上更强；也没有证明 BT tick 更接近墙钟延迟。成功路径两者同样通过；用户中断场景两者 tick 数相同（均为 3），BT 的优势是少调用 LLM，而不是让 ReAct 无法响应中断。
 
+## 图表
+
+![各场景任务通过率](figures/benchmark_success_rate.svg)
+
+![成本对比：总消耗与每场景 LLM 调用](figures/benchmark_cost.svg)
+
+图表由 projects/agent-bt-loop-demo/bench/make_charts.py 从 bench/results.json 生成；复现：python bench/bench.py && python bench/make_charts.py。
+
 ## 方法
 
 ### 两个被比较的执行骨架

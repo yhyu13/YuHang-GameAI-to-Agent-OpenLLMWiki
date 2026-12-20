@@ -2,7 +2,26 @@
 
 > 配套 demo：`run_demo.py` 三个场景（数学辅导 / single HTML 小游戏 / 中断与回滚）已在本机跑通，32 项断言全部 PASS。
 >
-> 扩展到全部 14 项传统游戏 AI 技术的 Agent 封装与测试矩阵（含 8 题交互选型 + 13 场景本矩阵）：`reports/agent-ai-technique-matrix.html`。
+> 扩展到全部 14 项传统游戏 AI 技术的 Agent 封装与测试矩阵（含 8 题交互选型 + 13 场景本矩阵）：`../../reports/agent-ai-technique-matrix.html`。
+
+## 0. 实测证据与校准（2026-12-20）
+
+![能力矩阵：BT 骨架适配度](../../reports/figures/capability_matrix_fit.svg)
+
+受控 benchmark（bench/bench.py，固定种子 20261220，7 场景 × 2 引擎 × 5 次 = 70 次运行；**5 次为同种子重复，验证确定性；有效独立样本每格 1 个**；确定性 Mock LLM）：
+
+| 指标 | BT 骨架 | 纯 ReAct |
+|---|---|---|
+| 任务通过 | **35/35** | 25/35 |
+| 工具崩溃后干净状态 | 5/5 | 0/5 |
+| 严格 LLM 调用预算 | 5/5 | 0/5 |
+| 总 LLM 调用（35 次运行） | **40** | 175 |
+| Token proxy（估算） | 21,500 | 64,500 |
+
+- 其余 5 个场景两者均通过；中断场景两者 tick 均为 3，BT 仅省 LLM 调用；不能证明真实 LLM 语义推理或延迟更优。
+- 校准（谨慎）：矩阵中高适配场景（长任务、工程 loop、自动化）的“跨 tick + 失败恢复 + 控 LLM 成本”判断获**确定性 Mock 合成管线**支持，不是真实 LLM 统计样本；中等/低适配场景（数学辅导混合、创意/单次问答不适合）维持工程判断，尚未做受控实验。
+- 证据：[benchmark 报告](../../reports/benchmark-react-vs-bt.md) · [bench/results.json](bench/results.json) · [bench.py](bench/bench.py) · [test_bench.py](tests/test_bench.py) · 图表：[通过率](../../reports/figures/benchmark_success_rate.svg)、[成本](../../reports/figures/benchmark_cost.svg)
+- Director 集成：director/agent_director_adapter.py + tests/test_director_adapter.py（20 checks PASS：健康路径 0 指令、顽固阻塞 reflect→switch_strategy→真实 replan→pause_escalate、确定性）。
 
 ## 1. 一句话判据
 

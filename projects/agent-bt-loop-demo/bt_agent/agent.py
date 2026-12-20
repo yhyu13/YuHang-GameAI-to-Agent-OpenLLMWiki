@@ -140,6 +140,10 @@ class AgentLoop:
         if self.verbose:
             print(text)
 
+    def replan(self, reason: str, tick: Optional[int] = None) -> bool:
+        """Public hot-swap entry: ask the planner for a new plan and swap it in."""
+        return self._apply_pending_replan({"reason": reason}, int(tick if tick is not None else self.runtime.tick_count))
+
     def _apply_pending_replan(self, pending: Dict[str, Any], tick: int) -> bool:
         reason = str(pending.get("reason") or "replan")
         state = self.bb.snapshot()
