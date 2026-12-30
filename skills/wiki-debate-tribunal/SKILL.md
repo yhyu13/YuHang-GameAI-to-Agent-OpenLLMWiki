@@ -92,3 +92,10 @@ node skills/wiki-debate-tribunal/scripts/verify-debate.mjs --audit-repo --root <
 # Execute all 10 M1 negative fault mutations (M1.1..M1.10) in temporary sandboxes
 node skills/wiki-debate-tribunal/scripts/verify-debate.mjs --self-test
 ```
+
+### Step 9 — Session Trace Archival & Exact Host Model Provenance (`0` LLM)
+```bash
+python skills/wiki-debate-tribunal/scripts/archive-debate-traces.py --archive --root <wiki-root>
+python skills/wiki-debate-tribunal/scripts/archive-debate-traces.py --verify --root <wiki-root>
+```
+- Extracts exact host model IDs (e.g. `gemini-4-hydrogen-tiered-high (flash)`, `gemini-4-carbon-high (pro)`), token telemetry, and sanitized session transcripts into `debates/traces/session-traces.zip` + `debates/traces/trace-manifest.json`, and stamps `counsel_model`, `prosecutor_model`, `judge_model`, and `*_trace` archive pointers into every `debates/*.md` receipt.

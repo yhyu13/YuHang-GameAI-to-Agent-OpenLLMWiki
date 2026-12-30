@@ -1,0 +1,198 @@
+{
+  "schema_version": "2.1.0",
+  "trace_standard": "openllmwiki-pro-forum-trace-v1",
+  "zip_archive": "debates/traces/session-traces.zip",
+  "zip_size_bytes": 103134,
+  "zip_sha256": "fa94b21230098e4ba76820cfbbed731a4e255169f45ec8ae566997290cff3771",
+  "receipt_count": 6,
+  "unique_session_count": 3,
+  "total_tokens_across_sessions": 4507719,
+  "sessions": [
+    {
+      "conversation_id": "35bf55dc-81a7-4910-82e2-741a067726e0",
+      "seat_roles": [
+        "counsel"
+      ],
+      "exact_host_models": [
+        "gemini-4-carbon-high"
+      ],
+      "model_tier": "pro",
+      "model_label": "gemini-4-carbon-high (pro)",
+      "planner_turns": 12,
+      "jsonl_events": 42,
+      "input_tokens": 171519,
+      "cache_read_tokens": 1375384,
+      "output_tokens": 57187,
+      "total_tokens": 1604090,
+      "first_step_utc": "2026-12-29T13:50:10Z",
+      "last_step_utc": "2026-12-29T14:00:29Z",
+      "zip_archive": "debates/traces/session-traces.zip",
+      "zip_entry": "counsel--35bf55dc-81a7-4910-82e2-741a067726e0.transcript.jsonl",
+      "trace_uri": "debates/traces/session-traces.zip#counsel--35bf55dc-81a7-4910-82e2-741a067726e0.transcript.jsonl",
+      "archived_jsonl_bytes": 102268,
+      "archived_jsonl_sha256": "ac8638f357e9575905f78815ad4c1c4e39d89ec11ae3642c2104e0bc042f7cd9",
+      "adjudicated_cards": [
+        {
+          "seat": "counsel",
+          "target_card": "conclusion/agent-believability-under-constraints",
+          "debate_receipt": "debates/agent-believability-under-constraints.md",
+          "verdict_status": "agnostic"
+        },
+        {
+          "seat": "counsel",
+          "target_card": "conclusion/bt-skeleton-for-agents",
+          "debate_receipt": "debates/bt-skeleton-for-agents.md",
+          "verdict_status": "conditional"
+        },
+        {
+          "seat": "counsel",
+          "target_card": "conclusion/perception-blackboard-agent-state",
+          "debate_receipt": "debates/perception-blackboard-agent-state.md",
+          "verdict_status": "conditional"
+        },
+        {
+          "seat": "counsel",
+          "target_card": "conclusion/selective-transfer-not-wholesale--refuted",
+          "debate_receipt": "debates/selective-transfer-not-wholesale--refuted.md",
+          "verdict_status": "refuted"
+        },
+        {
+          "seat": "counsel",
+          "target_card": "conclusion/selective-transfer-not-wholesale",
+          "debate_receipt": "debates/selective-transfer-not-wholesale.md",
+          "verdict_status": "conditional"
+        },
+        {
+          "seat": "counsel",
+          "target_card": "conclusion/smart-objects-become-tool-protocol",
+          "debate_receipt": "debates/smart-objects-become-tool-protocol.md",
+          "verdict_status": "agnostic"
+        }
+      ]
+    },
+    {
+      "conversation_id": "90f2d452-0a47-4844-a77a-9590f4e677e3",
+      "seat_roles": [
+        "prosecutor"
+      ],
+      "exact_host_models": [
+        "gemini-4-carbon-high"
+      ],
+      "model_tier": "pro",
+      "model_label": "gemini-4-carbon-high (pro)",
+      "planner_turns": 12,
+      "jsonl_events": 48,
+      "input_tokens": 194229,
+      "cache_read_tokens": 1510035,
+      "output_tokens": 53514,
+      "total_tokens": 1757778,
+      "first_step_utc": "2026-12-29T14:00:51Z",
+      "last_step_utc": "2026-12-29T14:10:52Z",
+      "zip_archive": "debates/traces/session-traces.zip",
+      "zip_entry": "prosecutor--90f2d452-0a47-4844-a77a-9590f4e677e3.transcript.jsonl",
+      "trace_uri": "debates/traces/session-traces.zip#prosecutor--90f2d452-0a47-4844-a77a-9590f4e677e3.transcript.jsonl",
+      "archived_jsonl_bytes": 124348,
+      "archived_jsonl_sha256": "f3eab4fa459e7434149c67fbd9ec9f98a2296e46f06ca3749b0248e96d39fd6a",
+      "adjudicated_cards": [
+        {
+          "seat": "prosecutor",
+          "target_card": "conclusion/agent-believability-under-constraints",
+          "debate_receipt": "debates/agent-believability-under-constraints.md",
+          "verdict_status": "agnostic"
+        },
+        {
+          "seat": "prosecutor",
+          "target_card": "conclusion/bt-skeleton-for-agents",
+          "debate_receipt": "debates/bt-skeleton-for-agents.md",
+          "verdict_status": "conditional"
+        },
+        {
+          "seat": "prosecutor",
+          "target_card": "conclusion/perception-blackboard-agent-state",
+          "debate_receipt": "debates/perception-blackboard-agent-state.md",
+          "verdict_status": "conditional"
+        },
+        {
+          "seat": "prosecutor",
+          "target_card": "conclusion/selective-transfer-not-wholesale--refuted",
+          "debate_receipt": "debates/selective-transfer-not-wholesale--refuted.md",
+          "verdict_status": "refuted"
+        },
+        {
+          "seat": "prosecutor",
+          "target_card": "conclusion/selective-transfer-not-wholesale",
+          "debate_receipt": "debates/selective-transfer-not-wholesale.md",
+          "verdict_status": "conditional"
+        },
+        {
+          "seat": "prosecutor",
+          "target_card": "conclusion/smart-objects-become-tool-protocol",
+          "debate_receipt": "debates/smart-objects-become-tool-protocol.md",
+          "verdict_status": "agnostic"
+        }
+      ]
+    },
+    {
+      "conversation_id": "b0a67438-09f8-4bc4-acfb-3d0eb69f090c",
+      "seat_roles": [
+        "judge"
+      ],
+      "exact_host_models": [
+        "gemini-4-carbon-high"
+      ],
+      "model_tier": "pro",
+      "model_label": "gemini-4-carbon-high (pro)",
+      "planner_turns": 9,
+      "jsonl_events": 40,
+      "input_tokens": 153357,
+      "cache_read_tokens": 959551,
+      "output_tokens": 32943,
+      "total_tokens": 1145851,
+      "first_step_utc": "2026-12-29T14:11:24Z",
+      "last_step_utc": "2026-12-29T14:16:39Z",
+      "zip_archive": "debates/traces/session-traces.zip",
+      "zip_entry": "judge--b0a67438-09f8-4bc4-acfb-3d0eb69f090c.transcript.jsonl",
+      "trace_uri": "debates/traces/session-traces.zip#judge--b0a67438-09f8-4bc4-acfb-3d0eb69f090c.transcript.jsonl",
+      "archived_jsonl_bytes": 116876,
+      "archived_jsonl_sha256": "d4b326e1a12fffef9baac634fd6133b3f06f5d6c60f60ba0c42becd898ff8b17",
+      "adjudicated_cards": [
+        {
+          "seat": "judge",
+          "target_card": "conclusion/agent-believability-under-constraints",
+          "debate_receipt": "debates/agent-believability-under-constraints.md",
+          "verdict_status": "agnostic"
+        },
+        {
+          "seat": "judge",
+          "target_card": "conclusion/bt-skeleton-for-agents",
+          "debate_receipt": "debates/bt-skeleton-for-agents.md",
+          "verdict_status": "conditional"
+        },
+        {
+          "seat": "judge",
+          "target_card": "conclusion/perception-blackboard-agent-state",
+          "debate_receipt": "debates/perception-blackboard-agent-state.md",
+          "verdict_status": "conditional"
+        },
+        {
+          "seat": "judge",
+          "target_card": "conclusion/selective-transfer-not-wholesale--refuted",
+          "debate_receipt": "debates/selective-transfer-not-wholesale--refuted.md",
+          "verdict_status": "refuted"
+        },
+        {
+          "seat": "judge",
+          "target_card": "conclusion/selective-transfer-not-wholesale",
+          "debate_receipt": "debates/selective-transfer-not-wholesale.md",
+          "verdict_status": "conditional"
+        },
+        {
+          "seat": "judge",
+          "target_card": "conclusion/smart-objects-become-tool-protocol",
+          "debate_receipt": "debates/smart-objects-become-tool-protocol.md",
+          "verdict_status": "agnostic"
+        }
+      ]
+    }
+  ]
+}
